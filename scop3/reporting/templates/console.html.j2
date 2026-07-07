@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ S.doc_title }}</title>
+<link rel="stylesheet" href="/assets/css/dedsec.css">
+<link rel="stylesheet" href="/assets/css/addons.css">
+<link rel="icon" href="/assets/brand/favicon.svg">
+<script defer src="/assets/js/gsap.min.js"></script>
+<style>
+/* Tiny page-specific rules not in dedsec.css (kit is the source of truth for everything else). */
+.brand__wordmark{height:26px;width:auto;display:block}
+.brand__wordmark path,.brand__wordmark rect,.brand__wordmark polygon{fill:var(--bone-pure)}
+.pl-window{margin:0 0 4px}
+.sec .pl-window__body{max-width:940px}
+#sec-assistant.active .pl-window__body{max-width:none}
+/* boot intro chrome */
+#boot .boot-mark{width:64px;height:64px;display:block;margin:0 auto 10px;image-rendering:pixelated}
+#boot .boot-skip{margin-top:18px;font-family:var(--font-pixel);font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--bone-400);cursor:pointer;background:none;border:0;box-shadow:none;padding:6px}
+#boot .boot-skip:hover{color:var(--blood-bright);background:none}
+#boot .boot-sweep{position:absolute;left:0;right:0;height:2px;background:var(--blood-bright);
+  box-shadow:0 0 12px var(--blood);opacity:.0;z-index:4;pointer-events:none}
+/* nav rail: leave room for the wordmark header */
+.brand{gap:8px}
+
+/* ===== plasma canvas backdrop (bg-plasma-mosh.js renders into #plbg) ===== */
+.plbg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;opacity:var(--plbg-opacity,.5);pointer-events:none}
+@media(prefers-reduced-motion:reduce){.plbg{display:none}}
+/* plasma is now the primary backdrop: keep the app above it and mute the ambient video */
+.app{position:relative;z-index:1}
+.amb{opacity:0}
+
+/* ===== addon grafts (visual only; ids/logic untouched) ===== */
+/* spinner from the kit sits inline with the loader text */
+.spin .pl-spinner{width:12px;height:12px;border-width:2px;display:inline-block;vertical-align:-2px;margin-right:6px}
+/* c) meters: 1-bit dither overlay over the score/severity fills (JS/GSAP still set width%) */
+.meter>i,.bar .t>i{position:relative;overflow:hidden}
+.meter>i::after,.bar .t>i::after{content:"";position:absolute;inset:0;opacity:.35;pointer-events:none;
+  background-image:radial-gradient(rgba(244,241,233,.5) .5px, transparent 1.1px);background-size:4px 4px}
+/* b) scanning state: faint grid + blood scan sweep on top of the existing scanfx fallback */
+.scanning{position:relative}
+.scanning::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:8px 8px}
+.scanning::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;z-index:6;pointer-events:none;
+  background:var(--blood-hi);box-shadow:0 0 0 1px var(--blood-soft);animation:pl-scan 1.3s linear infinite}
+/* d) buttons: kit-style hover lift + active pixel-shadow, layered on existing styles */
+button{transition:transform .09s,box-shadow .09s,background .09s,border-color .09s,color .09s}
+button:hover{transform:translate(-1px,-1px)}
+button:active{transform:translate(2px,2px);box-shadow:0 0 0 rgba(0,0,0,.6)}
+.navbtn.active{box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+/* e) assistant status packets glyph inline with the live status text */
+.msg .status .pl-packets{margin-left:8px;vertical-align:-1px}
+.msg .status .pl-packets span{width:6px;height:6px}
+/* f) note fields read as subtle toasts when they carry text */
+#asst-note:not(:empty),#settings-note:not(:empty){border-left:3px solid var(--blood);padding-left:8px}
+</style>
+</head>
+<body>
+
+<!-- plasma·mosh backdrop (bg-plasma-mosh.js draws here; primary background) -->
+<canvas id="plbg" class="plbg" aria-hidden="true"></canvas>
+
+<!-- ===================== BOOT INTRO OVERLAY ===================== -->
+<div id="boot" role="dialog" aria-label="{{ S.boot_tagline }}">
+  <div class="boot-sweep"></div>
+  <div class="boot-inner">
+    <img class="boot-mark" src="/assets/brand/logo-mark.svg" alt="P1">
+    <div class="boot-title glitch" data-text="SCOP3">SCOP3</div>
+    <div class="boot-line"><span class="ok">▚</span> {{ S.boot_tagline }}<span class="pl-cursor blood blink"></span></div>
+  </div>
+  <button type="button" class="boot-skip" id="boot-skip">{{ S.skip_intro }}</button>
+</div>
+
+<!-- ambient DEDSEC video backdrop (local asset; 404 -> just the ink/grid bg, nothing breaks) -->
+<video class="amb" autoplay muted loop playsinline preload="auto" poster="/assets/video/console-poster.png" aria-hidden="true" onerror="this.style.display='none'">
+  <source src="/assets/video/console-amb.webm" type="video/webm">
+  <source src="/assets/video/console-amb.mp4" type="video/mp4">
+</video>
+
+<div class="app">
+  <nav class="nav hud-frame">
+    <div class="brand">
+      <img class="brand__wordmark" src="/assets/brand/logo-peludin.svg" alt="pelud1n">
+    </div>
+    <div class="brand" style="margin-bottom:16px">
+      <div><h1 class="pixel">SCOP3</h1><div class="sub">{{ S.brand_sub }}</div></div>
+    </div>
+    <button class="navbtn active" data-sec="email"><span class="ico">✉</span> {{ S.nav_email }}</button>
+    <button class="navbtn" data-sec="ocr"><span class="ico">▧</span> {{ S.nav_ocr }}</button>
+    <button class="navbtn" data-sec="url"><span class="ico">⌾</span> {{ S.nav_url }}</button>
+    <button class="navbtn" data-sec="assistant"><span class="ico">◇</span> {{ S.nav_assistant }}</button>
+    <button class="navbtn" data-sec="feeds"><span class="ico">≋</span> {{ S.nav_feeds }}</button>
+    <button class="navbtn" data-sec="settings"><span class="ico">⚙</span> {{ S.nav_settings }}</button>
+    <button class="navbtn" data-sec="about"><span class="ico">◈</span> {{ S.nav_about }}</button>
+    <div class="langsel" role="group" aria-label="{{ S.lang_label|striptags }}">
+      <button type="button" data-lang="es"{% if lang == 'es' %} class="active"{% endif %}>ES</button>
+      <button type="button" data-lang="en"{% if lang == 'en' %} class="active"{% endif %}>EN</button>
+    </div>
+    <div class="foot">{{ S.nav_foot|safe }}</div>
+  </nav>
+
+  <main class="main">
+    <!-- EMAIL -->
+    <section class="sec active" id="sec-email">
+      <div class="pl-window hud-frame">
+        <div class="pl-window__bar"><span>{{ S.win_email }}</span><span class="pl-window__x">×</span></div>
+        <div class="pl-window__body">
+          <h2>{{ S.email_h2 }}</h2>
+          <div class="lead">{{ S.email_lead|safe }}</div>
+          <div class="drop" data-input="file-email"><div class="lbl">{{ S.email_drop_lbl }}</div><div class="hint">{{ S.email_drop_hint }}</div>
+            <input type="file" id="file-email" accept=".eml,.msg,message/rfc822"></div>
+          <div class="row"><button data-run="email" disabled>{{ S.email_analyze }}</button><span class="spin" id="name-email"></span></div>
+          <div id="out-email"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OCR -->
+    <section class="sec" id="sec-ocr">
+      <div class="pl-window hud-frame">
+        <div class="pl-window__bar"><span>{{ S.win_ocr }}</span><span class="pl-window__x">×</span></div>
+        <div class="pl-window__body">
+          <h2>{{ S.ocr_h2 }}</h2>
+          <div class="lead">{{ S.ocr_lead }}</div>
+          <div class="drop" data-input="file-ocr"><div class="lbl">{{ S.ocr_drop_lbl }}</div><div class="hint">{{ S.ocr_drop_hint }}</div>
+            <input type="file" id="file-ocr" accept="image/*"></div>
+          <div class="row"><button data-run="ocr" disabled>{{ S.ocr_analyze }}</button><span class="spin" id="name-ocr"></span></div>
+          <div id="out-ocr"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- URL -->
+    <section class="sec" id="sec-url">
+      <div class="pl-window hud-frame">
+        <div class="pl-window__bar"><span>{{ S.win_url }}</span><span class="pl-window__x">×</span></div>
+        <div class="pl-window__body">
+          <h2>{{ S.url_h2 }}</h2>
+          <div class="lead">{{ S.url_lead }}</div>
+          <div class="row"><input type="text" id="in-url" placeholder="{{ S.url_placeholder }}"><button data-run="url">{{ S.url_scan }}</button></div>
+          <div id="out-url"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASSISTANT -->
+    <section class="sec" id="sec-assistant">
+      <div class="pl-window hud-frame">
+        <div class="pl-window__bar"><span>{{ S.win_assistant }}</span><span class="pl-window__x">×</span></div>
+        <div class="pl-window__body">
+          <h2>{{ S.asst_h2 }}</h2>
+          <div class="lead">{{ S.asst_lead|safe }}</div>
+          <div class="row" style="margin-bottom:8px"><span id="asst-badge" class="badge2">{{ S.asst_badge_checking }}</span></div>
+          <div class="chat-wrap">
+            <div>
+              <div class="row" style="margin-bottom:6px"><button id="asst-new">{{ S.asst_new }}</button><button id="asst-del" class="ghost">{{ S.asst_del }}</button></div>
+              <div class="sess-rail" id="asst-sessions"></div>
+            </div>
+            <div class="chat-main">
+              <div class="chat-log" id="asst-log"><div class="spin">{{ S.asst_log_empty }}</div></div>
+              <div class="composer">
+                <div class="drop" data-input="file-asst" style="padding:10px"><div class="lbl">{{ S.asst_attach_lbl }}</div><div class="hint">{{ S.asst_attach_hint }}</div>
+                  <input type="file" id="file-asst"></div>
+                <div class="row" style="margin-top:8px"><textarea id="asst-input" rows="2" placeholder="{{ S.asst_input_placeholder }}"></textarea></div>
+                <div class="row" style="margin-top:6px"><button id="asst-send">{{ S.asst_send }}</button><span id="asst-note" class="spin"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEEDS -->
+    <section class="sec" id="sec-feeds">
+      <div class="pl-window hud-frame">
+        <div class="pl-window__bar"><span>{{ S.win_feeds }}</span><span class="pl-window__x">×</span></div>
+        <div class="pl-window__body">
+          <h2>{{ S.feeds_h2 }}</h2>
+          <div class="lead">{{ S.feeds_lead }}</div>
+          <div class="win"><div class="win__bar"><span>{{ S.feeds_win_bar }}</span><span>×</span></div><div class="win__body" id="feeds-status">
+            <div class="spin"><span class="pl-spinner"></span> {{ S.loading }}</div></div></div>
+          <div class="row"><button data-run="feeds-update">{{ S.feeds_sync }}</button><span class="spin" id="feeds-note">{{ S.feeds_sync_note }}</span></div>
+          <div id="out-feeds"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="sec" id="sec-about">
+      <div class="pl-window hud-frame">
+        <div class="pl-window__bar"><span>{{ S.win_about }}</span><span class="pl-window__x">×</span></div>
+        <div class="pl-window__body">
+          <h2>{{ S.about_h2|safe }}</h2>
+          <div class="scope">{{ S.about_scope|safe }}</div>
+          <div class="label">{{ S.about_coverage }}</div>
+          <div class="cov" id="about-cov">
+            <div class="c"><div class="t">{{ S.cov_email_t }}</div><div class="d">{{ S.cov_email_d }}</div></div>
+            <div class="c"><div class="t">{{ S.cov_chat_t }}</div><div class="d">{{ S.cov_chat_d }}</div></div>
+            <div class="c"><div class="t">{{ S.cov_web_t }}</div><div class="d">{{ S.cov_web_d }}</div></div>
+            <div class="c"><div class="t">{{ S.cov_brand_t }}</div><div class="d">{{ S.cov_brand_d }}</div></div>
+            <div class="c"><div class="t">{{ S.cov_intel_t }}</div><div class="d">{{ S.cov_intel_d }}</div></div>
+            <div class="c"><div class="t">{{ S.cov_explain_t }}</div><div class="d">{{ S.cov_explain_d|safe }}</div></div>
+          </div>
+          <div class="label">{{ S.about_creator }}</div>
+          <div class="creds">
+            <div class="creds__who">{{ S.creds_who|safe }}</div>
+            <div class="creds__links">
+              <a href="https://github.com/jail3d" target="_blank" rel="noopener">GitHub</a>
+              <a href="https://www.linkedin.com/in/pelud1n/" target="_blank" rel="noopener">LinkedIn</a>
+              <a href="https://www.instagram.com/gotz7z/" target="_blank" rel="noopener">Instagram</a>
+              <a href="https://www.youtube.com/@pelud1n" target="_blank" rel="noopener">YouTube</a>
+              <a href="https://jail3d.github.io/plud1n-github.io/" target="_blank" rel="noopener">Web</a>
+              <a href="mailto:gotz7z@proton.me">gotz7z@proton.me</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="sec" id="sec-settings">
+      <div class="pl-window hud-frame">
+        <div class="pl-window__bar"><span>{{ S.win_settings }}</span><span class="pl-window__x">×</span></div>
+        <div class="pl-window__body">
+          <h2>{{ S.settings_h2 }}</h2>
+          <div class="lead">{{ S.settings_lead|safe }}</div>
+          <div class="win"><div class="win__bar"><span>{{ S.settings_win_bar }}</span><span>×</span></div><div class="win__body" id="settings-body">
+            <div class="spin"><span class="pl-spinner"></span> {{ S.loading }}</div></div></div>
+          <div class="row" style="margin-top:10px"><button id="settings-save">{{ S.settings_save }}</button><span id="settings-note" class="spin"></span></div>
+          <div class="note">{{ S.settings_note_secrets|safe }}</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const S = {{ S|tojson }};
+const SEVC={critical:'var(--blood-bright)',high:'var(--rust)',medium:'var(--mustard)',low:'var(--toxic)',info:'var(--bruise)'};
+const VC={likely_phishing:'var(--blood-bright)',suspicious:'var(--mustard)',benign:'var(--toxic)'};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+// ---- GSAP layer: no-ops under reduced-motion or if GSAP failed to load ----
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap;
+const G = window.gsap || null;
+// animate(fn): run the GSAP body only when motion is allowed; else no-op (UI works via plain CSS)
+function animate(fn){ if(RM||!G) return; try{ fn(G); }catch(_){} }
+
+// nav
+$$('.navbtn').forEach(b=>b.addEventListener('click',()=>{
+  $$('.navbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  $$('.sec').forEach(s=>s.classList.remove('active'));
+  const sec=b.dataset.sec, secEl=$('#sec-'+sec);
+  secEl.classList.add('active');
+  $('.main').classList.toggle('wide',sec==='assistant');  // ChatGPT-style full-width chat
+  // GSAP: fade/slide the newly active section in (falls back to instant CSS display)
+  animate(g=>{ const win=secEl.querySelector('.pl-window')||secEl;
+    g.fromTo(win,{opacity:0,y:14,skewX:-1.2},{opacity:1,y:0,skewX:0,duration:.34,ease:'power3.out',clearProps:'transform'}); });
+  if(sec==='feeds')loadFeeds();else if(sec==='assistant')loadAssistant();else if(sec==='settings')loadSettings();
+}));
+// language selector
+$$('.langsel button').forEach(b=>b.addEventListener('click',()=>{
+  fetch('/settings',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({language:b.dataset.lang})}).then(()=>location.reload());
+}));
+// file pickers
+const files={};
+$$('.drop').forEach(d=>{const id=d.dataset.input,inp=$('#'+id);
+  d.addEventListener('click',()=>inp.click());
+  ['dragover','dragenter'].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.add('hot');}));
+  ['dragleave','drop'].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.remove('hot');}));
+  d.addEventListener('drop',ev=>{if(ev.dataTransfer.files.length)setFile(id,ev.dataTransfer.files[0]);});
+  inp.addEventListener('change',()=>{if(inp.files.length)setFile(id,inp.files[0]);});
+});
+function setFile(id,f){const key=id.split('-')[1];files[key]=f;$('#name-'+key).textContent=f.name;
+  $(`[data-run="${key}"]`).disabled=false;}
+
+$$('[data-run]').forEach(b=>b.addEventListener('click',()=>run(b.dataset.run)));
+$('#in-url').addEventListener('keydown',e=>{if(e.key==='Enter')run('url');});
+
+async function run(kind){
+  let url,opts,outSel;
+  if(kind==='email'||kind==='ocr'){
+    const f=files[kind]; if(!f)return;
+    const fd=new FormData();fd.append('file',f);
+    url=kind==='email'?'/analyze':'/scan/image';opts={method:'POST',body:fd};outSel='#out-'+kind;
+  }else if(kind==='url'){
+    const v=$('#in-url').value.trim(); if(!v)return;
+    const fd=new FormData();fd.append('url',v);
+    url='/scan/url';opts={method:'POST',body:fd};outSel='#out-url';
+  }else if(kind==='feeds-update'){
+    outSel='#out-feeds';$(outSel).innerHTML='<div class="spin"><span class="pl-spinner"></span> '+esc(S.js_syncing)+'</div>';
+    try{const r=await fetch('/feeds/update',{method:'POST'});const j=await r.json();
+      $(outSel).innerHTML='<div class="win"><div class="win__bar"><span>'+esc(S.js_sync_result)+'</span><span>×</span></div><div class="win__body"><table><tr><th>'+esc(S.js_col_feed)+'</th><th>'+esc(S.js_col_indicators)+'</th></tr>'+
+        Object.entries(j.results||j).map(([k,v])=>`<tr><td class="mono">${esc(k)}</td><td class="mono">${esc(v)}</td></tr>`).join('')+'</table></div></div>';
+      revealWindows(outSel);
+      loadFeeds();
+    }catch(e){$(outSel).innerHTML='<div class="err">✖ '+esc(e.message)+'</div>';}
+    return;
+  }
+  const out=$(outSel);out.innerHTML='<div class="spin"><span class="pl-spinner"></span> '+esc(S.js_analyzing)+'</div>';out.classList.add('scanning');
+  scanSweep(out,true);
+  try{
+    const r=await fetch(url,opts);
+    if(!r.ok){const e=await r.json().catch(()=>({detail:r.statusText}));throw new Error(e.detail||S.js_err_generic);}
+    out.classList.remove('scanning');scanSweep(out,false);renderResult(out,await r.json());
+    revealWindows(outSel);
+  }catch(e){out.classList.remove('scanning');scanSweep(out,false);out.innerHTML='<div class="err">✖ '+esc(e.message)+'</div>';}
+}
+
+// GSAP: stagger result windows in + tween meter/bar fills to their % (falls back to final CSS state)
+function revealWindows(sel){
+  const root=$(sel); if(!root) return;
+  animate(g=>{
+    g.fromTo(root.querySelectorAll('.win'),{opacity:0,y:16},{opacity:1,y:0,duration:.4,ease:'power3.out',stagger:.08});
+    g.fromTo(root.querySelectorAll('details'),{opacity:0,x:-8},{opacity:1,x:0,duration:.3,ease:'power2.out',stagger:.04,delay:.1});
+    root.querySelectorAll('.meter>i, .bar .t>i').forEach(i=>{
+      const w=i.style.width; if(!w) return;
+      g.fromTo(i,{width:0},{width:w,duration:.7,ease:'power2.out'});
+    });
+    const verd=root.querySelector('.verdict');
+    if(verd){verd.classList.add('glitch');verd.setAttribute('data-text',verd.textContent);verd.classList.add('live');
+      setTimeout(()=>verd.classList.remove('live'),900);}
+  });
+}
+// GSAP scan sweep over a busy panel (scanfx CSS remains as the fallback)
+function scanSweep(el,on){
+  if(RM||!G){return;}
+  if(on){ el._scan && el._scan.kill();
+    let bar=el.querySelector(':scope>.gsap-scan');
+    if(!bar){bar=document.createElement('div');bar.className='gsap-scan';
+      bar.style.cssText='position:absolute;left:0;right:0;height:26%;top:0;pointer-events:none;z-index:6;background:linear-gradient(180deg,transparent,rgba(216,51,63,.20),transparent)';
+      el.style.position='relative';el.appendChild(bar);}
+    el._scan=G.fromTo(bar,{top:'-26%'},{top:'100%',duration:1.1,ease:'none',repeat:-1});
+  }else{ if(el._scan){el._scan.kill();el._scan=null;}
+    const bar=el.querySelector(':scope>.gsap-scan'); if(bar)bar.remove(); }
+}
+
+async function loadFeeds(){
+  try{const r=await fetch('/feeds/status');const s=await r.json();
+    $('#feeds-status').innerHTML=`<div class="kv">${esc(S.js_indicators)}: <b>${s.total}</b></div>
+      <div class="kv">${esc(S.js_by_kind)}: ${esc(JSON.stringify(s.by_kind))}</div>
+      <div class="kv">${esc(S.js_last_sync)}: ${esc(s.last_sync||S.js_never)}</div>
+      <div class="kv">${esc(S.js_db)}: ${esc(s.db_path)}</div>`;
+  }catch(e){$('#feeds-status').innerHTML='<div class="err">✖ '+esc(e.message)+'</div>';}
+}
+
+function renderResult(out,data){
+  const res=data.result,v=res.verdict,vc=VC[v]||'var(--bone)';
+  const contribs=(res.contributions||[]).slice(0,6),maxc=contribs.length?contribs[0].contribution||1:1;
+  const au=res.authorship,iocs=res.iocs||[];
+  const bySev={};(res.findings||[]).forEach(f=>{(bySev[f.severity]=bySev[f.severity]||[]).push(f);});
+  const order=['critical','high','medium','low','info'];
+  let html=`<div class="win"><div class="win__bar"><span>${esc(S.js_verdict)}</span><span class="badge">${esc(res.source_type||'')}</span></div><div class="win__body">
+    <div class="verdict" style="color:${vc}">${esc(v.replace('_',' '))}</div>
+    <div class="score" style="color:${vc}">${Math.round(res.score)}<span style="font-size:13px;color:var(--bone-400)"> / 100</span></div>
+    <div class="meter"><i style="width:${res.score}%;background:${vc}"></i></div>
+    <div class="kv" style="margin-top:9px;color:var(--bone-300)">${esc(res.summary||'')}</div>`;
+  if(data.ocr){const o=data.ocr;
+    html+=`<div class="kv">OCR: <b>${esc(o.engine||'?')}</b>${o.confidence!=null?` · conf ${Number(o.confidence).toFixed(2)}`:''}${o.theme?` · ${esc(o.theme)}`:''}${o.sender_hint?` · from <b>${esc(o.sender_hint)}</b>`:''}</div>`;}
+  if(au){const ac=au.p_ai>=.65?'var(--blood-bright)':(au.p_ai>=.35?'var(--mustard)':'var(--toxic)');
+    html+=`<div class="label">${esc(S.js_ai_authorship)}</div><div class="mono" style="font-size:12px">P(LLM) <b style="color:${ac}">${Math.round(au.p_ai*100)}%</b> · ${esc(au.label)} · conf ${au.confidence.toFixed(2)}</div>
+    <div class="meter"><i style="width:${au.p_ai*100}%;background:${ac}"></i></div>`;}
+  html+=`<div class="row" style="margin-top:14px"><a href="${data.report_html}" target="_blank"><button>${esc(S.js_full_report)}</button></a>
+    <a href="${data.report_pdf}" target="_blank"><button class="ghost">${esc(S.js_pdf)}</button></a></div></div></div>`;
+
+  if(contribs.length){html+=`<div class="win"><div class="win__bar"><span>${esc(S.js_top_factors)}</span><span>×</span></div><div class="win__body">`;
+    contribs.forEach(c=>{html+=`<div class="bar"><div class="n">${esc(c.signal)}</div><div class="t"><i style="width:${c.contribution/maxc*100}%"></i></div><div class="v">${c.contribution.toFixed(1)}</div></div>`;});
+    html+=`</div></div>`;}
+
+  html+=`<div class="win"><div class="win__bar"><span>${esc(S.js_findings)}</span><span>×</span></div><div class="win__body">`;let any=false;
+  order.forEach(s=>{(bySev[s]||[]).forEach(f=>{if(s==='info')return;any=true;
+    const tech=f.attack_technique?`<span class="tech">${esc(f.attack_technique)}</span>`:'';
+    html+=`<details><summary><span class="chip" style="color:${SEVC[s]};border-color:${SEVC[s]}">${s}</span>${esc(f.title)}${tech}</summary>
+      <div class="d">${esc(f.description)}</div><div class="d mono" style="color:var(--bone-400)">${esc(f.id)}</div></details>`;});});
+  if(!any)html+='<div class="spin">'+esc(S.js_no_findings)+'</div>';html+=`</div></div>`;
+
+  if(iocs.length){html+=`<div class="win"><div class="win__bar"><span>${esc(S.js_iocs)}</span><span>×</span></div><div class="win__body">
+    <table><tr><th>${esc(S.js_col_type)}</th><th>${esc(S.js_col_indicator)}</th><th>${esc(S.js_col_reputation)}</th></tr>`;
+    iocs.forEach(i=>{const rc='rep-'+(i.reputation||'unknown');
+      html+=`<tr><td class="mono">${esc(i.type)}</td><td class="mono">${esc(i.defanged||i.value)}</td><td class="mono ${rc}">${esc(i.reputation||'—')}</td></tr>`;});
+    html+=`</table></div></div>`;}
+  out.innerHTML=html;
+}
+
+// ================= Assistant =================
+let asstSession=null;
+async function loadAssistant(){ await refreshAsstBadge(); await refreshSessions();
+  if(!asstSession){try{const j=await (await fetch('/assistant/sessions')).json();
+    if((j.sessions||[]).length) await selectSession(j.sessions[0].id);}catch(e){}}}
+async function refreshAsstBadge(){
+  try{const s=await (await fetch('/assistant/status')).json();
+    const on=s.enabled&&s.available, col=on?'var(--toxic)':'var(--mustard)';
+    const b=$('#asst-badge');b.style.color=col;b.style.borderColor=col;
+    b.textContent=`${s.backend} · ${s.model} · ${S.js_vision}:${s.permissions.allow_vision?S.js_on:S.js_off} · ${S.js_net}:${s.permissions.allow_network?S.js_on:S.js_off} · ${s.enabled?(s.available?S.js_ready:S.js_unavailable):S.js_disabled}`;
+  }catch(e){$('#asst-badge').textContent=S.js_status_error;}
+}
+async function refreshSessions(){
+  try{const j=await (await fetch('/assistant/sessions')).json();const rail=$('#asst-sessions');rail.innerHTML='';
+    (j.sessions||[]).forEach(s=>{const d=document.createElement('div');d.className='sess'+(s.id===asstSession?' active':'');
+      d.innerHTML=`<span class="pen" title="${esc(S.js_rename_title)}">✎</span>${esc(s.title||s.id)}`;
+      d.querySelector('.pen').onclick=async(ev)=>{ev.stopPropagation();const nt=prompt(S.js_rename_prompt,s.title||'');
+        if(nt&&nt.trim()){await fetch('/assistant/session/'+s.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:nt.trim()})});await refreshSessions();}};
+      d.onclick=()=>selectSession(s.id);rail.appendChild(d);});
+    if(!(j.sessions||[]).length)rail.innerHTML='<div class="spin" style="font-size:11px">'+esc(S.js_no_sessions)+'</div>';
+  }catch(e){}
+}
+async function selectSession(sid){asstSession=sid;await refreshSessions();await loadHistory(sid);}
+async function loadHistory(sid){const log=$('#asst-log');log.innerHTML='';
+  try{const j=await (await fetch('/assistant/session/'+sid)).json();
+    (j.attachments||[]).forEach(a=>addTrace(S.js_attached,`${a.kind}: ${a.filename} (${a.artifact_id})`));
+    (j.messages||[]).forEach(m=>{if(m.role==='user')addMsg('user',m.content);
+      else if(m.role==='assistant'&&m.content)addMsg('assistant',m.content);
+      else if(m.role==='tool')addTrace(S.js_tool_result,m.content);});
+    if(!(j.messages||[]).length&&!(j.attachments||[]).length)log.innerHTML='<div class="spin">'+esc(S.js_new_session)+'</div>';
+  }catch(e){}
+}
+// minimal, XSS-safe markdown: ESCAPE first, then format
+function mdToHtml(t){let s=esc(t||'');
+  s=s.replace(/```([\s\S]*?)```/g,(m,c)=>'<pre><code>'+c.replace(/^\n/,'')+'</code></pre>');
+  s=s.replace(/`([^`\n]+)`/g,'<code>$1</code>');
+  s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  s=s.replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>');
+  s=s.replace(/^\s*#{1,6}\s+(.+)$/gm,'<h3>$1</h3>');
+  return s.split(/\n{2,}/).map(b=>{const t=b.trim();if(!t)return '';
+    if(/^<(pre|h3|ul|ol)/.test(t))return b;
+    const lines=b.split('\n');
+    if(lines.every(l=>/^\s*[-*]\s+/.test(l)))return '<ul>'+lines.map(l=>'<li>'+l.replace(/^\s*[-*]\s+/,'')+'</li>').join('')+'</ul>';
+    if(lines.every(l=>/^\s*\d+\.\s+/.test(l)))return '<ol>'+lines.map(l=>'<li>'+l.replace(/^\s*\d+\.\s+/,'')+'</li>').join('')+'</ol>';
+    return '<p>'+b.replace(/\n/g,'<br>')+'</p>';}).join('');}
+function addMsg(role,text){const log=$('#asst-log');const d=document.createElement('div');d.className='msg '+role;
+  const who=role==='assistant'?'scop3':role;
+  d.innerHTML=`<div class="who">${who}</div><div class="body">${role==='assistant'?mdToHtml(text):esc(text)}</div>`;
+  log.appendChild(d);log.scrollTop=log.scrollHeight;
+  animate(g=>g.fromTo(d,{opacity:0,y:12},{opacity:1,y:0,duration:.32,ease:'power3.out'}));
+  return d.querySelector('.body');}
+function addTrace(label,text){const log=$('#asst-log');const d=document.createElement('div');d.className='trace';
+  d.innerHTML=`<b>${esc(label)}</b> ${esc((text||'').slice(0,600))}`;log.appendChild(d);log.scrollTop=log.scrollHeight;
+  animate(g=>g.fromTo(d,{opacity:0,x:-8},{opacity:1,x:0,duration:.28,ease:'power2.out'}));}
+async function ensureSession(){if(!asstSession){const j=await (await fetch('/assistant/sessions',{method:'POST'})).json();await selectSession(j.id);}}
+$('#asst-new').addEventListener('click',async()=>{const j=await (await fetch('/assistant/sessions',{method:'POST'})).json();await selectSession(j.id);});
+$('#asst-del').addEventListener('click',async()=>{if(!asstSession)return;await fetch('/assistant/session/'+asstSession,{method:'DELETE'});asstSession=null;$('#asst-log').innerHTML='<div class="spin">'+esc(S.js_session_deleted)+'</div>';await refreshSessions();});
+$('#file-asst').addEventListener('change',async()=>{const f=$('#file-asst').files[0];if(!f)return;await ensureSession();
+  const fd=new FormData();fd.append('session_id',asstSession);fd.append('file',f);$('#asst-note').textContent=S.js_attaching+f.name+'…';
+  try{const r=await fetch('/assistant/upload',{method:'POST',body:fd});if(!r.ok){const e=await r.json().catch(()=>({detail:r.statusText}));throw new Error(e.detail);}
+    const j=await r.json();addTrace(S.js_attached,`${j.kind}: ${f.name} → ${j.verdict} (${Math.round(j.score)}) · id ${j.artifact_id}`);$('#asst-note').textContent='';
+  }catch(e){$('#asst-note').textContent='✖ '+e.message;}$('#file-asst').value='';});
+$('#asst-send').addEventListener('click',sendAssistant);
+$('#asst-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAssistant();}});
+$('#asst-input').addEventListener('input',()=>{const t=$('#asst-input');t.style.height='auto';t.style.height=Math.min(160,t.scrollHeight)+'px';});
+const STAGE={thinking:S.js_stage_thinking,tool:S.js_stage_tool,answering:S.js_stage_answering};
+async function sendAssistant(){const msg=$('#asst-input').value.trim();if(!msg)return;await ensureSession();
+  $('#asst-input').value='';$('#asst-input').style.height='auto';addMsg('user',msg);
+  const log=$('#asst-log');
+  const wrap=document.createElement('div');wrap.className='msg assistant';
+  wrap.innerHTML='<div class="who">scop3</div><div class="steps"></div><div class="status"></div><div class="body"></div>';
+  log.appendChild(wrap);
+  animate(g=>g.fromTo(wrap,{opacity:0,y:12},{opacity:1,y:0,duration:.32,ease:'power3.out'}));
+  const steps=wrap.querySelector('.steps'),statusEl=wrap.querySelector('.status'),body=wrap.querySelector('.body');
+  let acc='';const stepEls={};
+  const scroll=()=>{log.scrollTop=log.scrollHeight;};
+  const setStatus=t=>{statusEl.innerHTML=t?('<span class="spin">▚ '+esc(t)+'<span class="pl-packets"><span></span><span></span><span></span><span></span><span></span></span></span>'):'';};
+  setStatus(S.js_stage_thinking);scroll();
+  $('#asst-send').disabled=true;$('#asst-note').textContent='';
+  try{const r=await fetch('/assistant/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:asstSession,message:msg})});
+    if(!r.ok){const e=await r.json().catch(()=>({detail:r.statusText}));throw new Error(e.detail);}
+    const reader=r.body.getReader(),dec=new TextDecoder();let buf='';
+    while(true){const {done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});
+      const parts=buf.split('\n\n');buf=parts.pop();
+      for(const p of parts){const line=p.trim();if(!line.startsWith('data:'))continue;const data=line.slice(5).trim();
+        if(data==='[DONE]')continue;let ev;try{ev=JSON.parse(data);}catch(_){continue;}
+        if(ev.type==='status'){setStatus(ev.stage==='tool'?(S.js_using_prefix+(ev.name||S.js_default_tool)+S.js_using_suffix):(STAGE[ev.stage]||S.js_stage_thinking));}
+        else if(ev.type==='token'){acc+=ev.text;body.innerHTML=mdToHtml(acc);setStatus('');}
+        else if(ev.type==='tool_call'){const s=document.createElement('div');s.className='step run';
+          s.innerHTML='<span class="ic">▚</span><b>'+esc(ev.name)+'</b><span class="args">'+esc(JSON.stringify(ev.arguments||{}).slice(0,160))+'</span>';
+          steps.appendChild(s);stepEls[ev.name]=s;setStatus(S.js_using_prefix+ev.name+S.js_using_suffix);
+          animate(g=>g.fromTo(s,{opacity:0,x:-10},{opacity:1,x:0,duration:.28,ease:'power2.out'}));}
+        else if(ev.type==='tool_result'){const s=stepEls[ev.name];if(s){s.classList.remove('run');s.classList.add('done');
+          s.querySelector('.ic').textContent='✓';const d=document.createElement('div');d.className='res';
+          d.textContent=(JSON.stringify(ev.result||{})||'').slice(0,320);s.appendChild(d);
+          animate(g=>g.fromTo(s.querySelector('.ic'),{scale:1.6},{scale:1,duration:.35,ease:'back.out(3)'}));}}
+        else if(ev.type==='error'){setStatus('');const e=document.createElement('div');e.className='err';e.textContent='✖ '+ev.error;wrap.appendChild(e);}
+        else if(ev.type==='done'){if(!acc&&ev.content)acc=ev.content;if(acc)body.innerHTML=mdToHtml(acc);}
+        scroll();}}
+    setStatus('');  // stream closed -> never leave a spinner hanging
+    if(!acc&&!body.innerHTML)body.innerHTML='<span class="spin">'+esc(steps.children.length?S.js_no_text:S.js_no_answer)+'</span>';
+  }catch(e){setStatus('');body.innerHTML='<span class="err">✖ '+esc(e.message)+'</span>';}
+  $('#asst-send').disabled=false;$('#asst-note').textContent='';scroll();await refreshSessions();}
+
+// ================= Settings =================
+const S_TOGGLES=['enable_assistant','allow_network','allow_web_search','allow_web_fetch','allow_vision','memory_enabled','stream'];
+const S_FIELDS=[['backend','select',['ollama','openai','mock']],['model','text'],['vision_model','text'],['base_url','text'],['searxng_url','text'],['web_search_provider','select',['duckduckgo','searxng']],['max_iterations','number'],['temperature','number']];
+const S_TOOLS=['analyze_content','lookup_reputation','check_brand','generate_typosquats','geoip','fetch_page','web_search'];
+async function loadSettings(){
+  try{const s=(await (await fetch('/settings')).json()).assistant;let h='';
+    S_TOGGLES.forEach(k=>{h+=`<div class="set-row"><label>${k}</label><input type="checkbox" data-k="${k}" ${s[k]?'checked':''}></div>`;});
+    S_FIELDS.forEach(([k,t,opts])=>{if(t==='select')h+=`<div class="set-row"><label>${k}</label><select data-k="${k}">${opts.map(o=>`<option ${s[k]===o?'selected':''}>${o}</option>`).join('')}</select></div>`;
+      else h+=`<div class="set-row"><label>${k}</label><input type="${t}" data-k="${k}" value="${esc(s[k])}"></div>`;});
+    h+=`<div class="set-row" style="align-items:start"><label>allowed_tools</label><div>${S_TOOLS.map(t=>`<label class="toolchk"><input type="checkbox" data-tool="${t}" ${(s.allowed_tools||[]).includes(t)?'checked':''}> ${t}</label>`).join('')}</div></div>`;
+    $('#settings-body').innerHTML=h;
+  }catch(e){$('#settings-body').innerHTML='<div class="err">✖ '+esc(e.message)+'</div>';}
+}
+$('#settings-save').addEventListener('click',async()=>{const patch={};
+  $$('#settings-body [data-k]').forEach(el=>{const k=el.dataset.k;
+    if(el.type==='checkbox')patch[k]=el.checked;
+    else if(el.type==='number')patch[k]=(k==='temperature')?parseFloat(el.value):parseInt(el.value,10);
+    else patch[k]=el.value;});
+  patch.allowed_tools=[...$$('#settings-body [data-tool]')].filter(x=>x.checked).map(x=>x.dataset.tool);
+  $('#settings-note').textContent=S.js_saving;
+  try{const r=await fetch('/settings',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({assistant:patch})});
+    if(!r.ok){const e=await r.json().catch(()=>({detail:r.statusText}));throw new Error(e.detail);}
+    $('#settings-note').textContent=S.js_saved;await loadSettings();
+  }catch(e){$('#settings-note').textContent='✖ '+e.message;}});
+
+// ================= Boot intro (GSAP) =================
+(function(){
+  const boot=$('#boot'); if(!boot) return;
+  const done=()=>{ boot.classList.add('hide');
+    setTimeout(()=>{ if(boot&&boot.parentNode) boot.parentNode.removeChild(boot); }, 500); };
+  const skip=$('#boot-skip');
+  // reduced-motion / no GSAP -> never really show it; hide instantly.
+  if(RM||!G){ done(); }
+  else{
+    const sweep=boot.querySelector('.boot-sweep');
+    const tl=G.timeline({onComplete:done});
+    tl.set(boot,{opacity:1})
+      .from(boot.querySelector('.boot-mark'),{opacity:0,y:-10,duration:.3,ease:'power2.out'})
+      .from(boot.querySelector('.boot-title'),{opacity:0,skewX:-8,duration:.35,ease:'power3.out'},'-=.1')
+      .fromTo(sweep,{top:'0%',opacity:.9},{top:'100%',opacity:.9,duration:.9,ease:'none'},'-=.2')
+      .from(boot.querySelector('.boot-line'),{opacity:0,duration:.3},'-=.7')
+      .to({},{duration:.5});
+    // skip on click / Enter / Escape
+    const kill=()=>{ tl.kill(); done(); };
+    skip.addEventListener('click',kill);
+    boot.addEventListener('click',e=>{ if(e.target!==skip) kill(); });
+    const onKey=e=>{ if(e.key==='Enter'||e.key==='Escape'||e.key===' '){ kill(); window.removeEventListener('keydown',onKey); } };
+    window.addEventListener('keydown',onKey);
+  }
+})();
+
+// deep-link a section on load (e.g. /?sec=assistant) — handy for bookmarks/links
+const _initSec=new URLSearchParams(location.search).get('sec');
+if(_initSec){const _b=document.querySelector('.navbtn[data-sec="'+_initSec+'"]');if(_b)_b.click();}
+</script>
+<script defer src="/assets/js/bg-plasma-mosh.js"></script>
+</body>
+</html>

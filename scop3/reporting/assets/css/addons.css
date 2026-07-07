@@ -1,0 +1,251 @@
+/* ============================================================
+   pelud1n — web animations · identity.css
+   Self-contained: fonts + tokens + every animation keyframe & component.
+   Link this one file and use the classes. No other dependency.
+   Palette: black + bone + blood · dither · scanlines · glitch · pixel.
+   ============================================================ */
+
+:root {
+  --bg: #0A0A0B; --elevated: #0F0F11; --surface: #141416; --surf2: #1B1B1E; --surf3: #232327;
+  --ink: #ECE7DB; --bone: #F4F1E9; --dim: #8F897B; --faint: #6C6759;
+  --blood: #B5202C; --blood-hi: #D8333F; --blood-deep: #7C1620;
+  --toxic: #7E8A55; --bruise: #6E5F84; --mustard: #C49A3C;
+  --line: rgba(236,231,219,0.12); --line-strong: rgba(236,231,219,0.22);
+  --blood-soft: rgba(181,32,44,0.16); --blood-line: rgba(181,32,44,0.55);
+  --toxic-soft: rgba(126,138,85,0.16);
+  --font-pixel: 'Silkscreen','JetBrains Mono',monospace;
+  --font-display: 'Saira Condensed','Arial Narrow',sans-serif;
+  --font-term: 'VT323','JetBrains Mono',monospace;
+  --font-mono: 'JetBrains Mono',ui-monospace,monospace;
+  --font-sans: 'Saira',system-ui,sans-serif;
+  --scanlines: repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,0.34) 2px 3px);
+  --ease-out: cubic-bezier(0.16,1,0.30,1);
+}
+
+/* ===== KEYFRAMES ============================================ */
+@keyframes pl-blink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+@keyframes pl-spin { to { transform: rotate(360deg); } }
+@keyframes pl-spin-step { to { transform: rotate(360deg); } }
+@keyframes pla-glitch {
+  0%,100%{transform:translate(-2px,0)} 20%{transform:translate(2px,-1px)}
+  40%{transform:translate(-1px,1px)} 60%{transform:translate(3px,0)} 80%{transform:translate(-2px,-1px)}
+}
+@keyframes pl-scan { 0%{top:-8%} 100%{top:108%} }
+@keyframes pla-flicker { 0%,100%{opacity:1} 92%{opacity:1} 93%{opacity:.35} 95%{opacity:1} 97%{opacity:.65} }
+@keyframes pl-dots { 0%{content:""} 25%{content:"."} 50%{content:".."} 75%{content:"..."} 100%{content:""} }
+@keyframes pl-pulse { 0%,100%{opacity:.35} 50%{opacity:.85} }
+@keyframes pl-marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+@keyframes pl-indeterminate { 0%{left:-38%} 100%{left:108%} }
+@keyframes pl-shimmer { 0%{background-position:-180% 0} 100%{background-position:180% 0} }
+@keyframes pl-eq { 0%,100%{transform:scaleY(.3)} 50%{transform:scaleY(1)} }
+@keyframes pl-rise { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:none} }
+@keyframes pl-ring-dash { to { stroke-dashoffset: 0; } }
+@keyframes pl-radar { to { transform: rotate(360deg); } }
+@keyframes pl-boot-caret { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+
+/* ===== base helpers ======================================== */
+.pl-cursor { display:inline-block; width:.55em; height:.9em; background:var(--bone);
+  vertical-align:-.08em; animation: pl-blink 1.05s steps(1) infinite; }
+.pl-cursor.blood { background: var(--blood); }
+.pl-mono { font-family: var(--font-mono); }
+.pl-pixel { font-family: var(--font-pixel); }
+
+/* ============================================================
+   1 · SPINNERS / LOADERS
+   ============================================================ */
+/* terminal loading dots: <span class="pl-dots" data-label="cargando"></span> */
+.pl-dots { font-family: var(--font-mono); color: var(--ink); }
+.pl-dots::before { content: attr(data-label); color: var(--dim); }
+.pl-dots::after { content:""; color: var(--blood-hi); animation: pl-dots 1.2s steps(1) infinite; }
+
+/* rotating HUD reticle */
+.pl-reticle { width:44px; height:44px; position:relative; animation: pl-spin 2.4s linear infinite; }
+.pl-reticle::before { content:""; position:absolute; inset:0; border:2px solid var(--blood-line);
+  border-radius:50%; }
+.pl-reticle::after { content:""; position:absolute; inset:0; border:2px solid transparent;
+  border-top-color: var(--blood); border-right-color: var(--blood); border-radius:50%; }
+.pl-reticle i { position:absolute; inset:0; }
+.pl-reticle i::before,.pl-reticle i::after { content:""; position:absolute; background:var(--blood); }
+.pl-reticle i::before { top:-3px; left:50%; width:2px; height:6px; transform:translateX(-50%); }
+.pl-reticle i::after { bottom:-3px; left:50%; width:2px; height:6px; transform:translateX(-50%); }
+
+/* stepped/janky spinner (pixel feel) */
+.pl-spinner { width:40px; height:40px; border:3px solid var(--surf3);
+  border-top-color: var(--blood); border-radius:0; animation: pl-spin-step 1s steps(8) infinite; }
+
+/* equalizer bars */
+.pl-eq { display:inline-flex; align-items:flex-end; gap:4px; height:38px; }
+.pl-eq span { width:6px; height:100%; background:var(--blood); transform-origin:bottom;
+  animation: pl-eq 0.9s ease-in-out infinite; }
+.pl-eq span:nth-child(2){ animation-delay:.15s; background:var(--ink); }
+.pl-eq span:nth-child(3){ animation-delay:.30s; }
+.pl-eq span:nth-child(4){ animation-delay:.45s; background:var(--toxic); }
+.pl-eq span:nth-child(5){ animation-delay:.60s; }
+
+/* scanning box (SVG-free) */
+.pl-scanner { width:56px; height:56px; position:relative; border:1px solid var(--blood-line);
+  overflow:hidden; background:var(--surf2); }
+.pl-scanner::before { content:""; position:absolute; left:0; right:0; height:2px; background:var(--blood);
+  box-shadow:0 0 0 1px var(--blood-soft); animation: pl-scan 1.3s linear infinite; }
+.pl-scanner::after { content:""; position:absolute; inset:0;
+  background:
+    linear-gradient(var(--line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:8px 8px; }
+
+/* SVG ring loader (indeterminate) */
+.pl-ring { width:46px; height:46px; }
+.pl-ring circle { fill:none; stroke-width:3; }
+.pl-ring .track { stroke: var(--surf3); }
+.pl-ring .arc { stroke: var(--blood); stroke-linecap:butt; stroke-dasharray:60 140;
+  transform-origin:center; animation: pl-spin 1.1s linear infinite; }
+
+/* ============================================================
+   2 · PROGRESS / LOADING BARS
+   ============================================================ */
+.pl-progress { position:relative; height:16px; background:var(--surf2);
+  border:1px solid var(--line-strong); overflow:hidden; }
+.pl-progress__fill { position:absolute; inset:0 auto 0 0; width:var(--val,42%);
+  background:var(--blood); transition: width .3s var(--ease-out); }
+.pl-progress__fill::after { content:""; position:absolute; inset:0; opacity:.35;
+  background-image: radial-gradient(rgba(244,241,233,.6) .5px, transparent 1.1px);
+  background-size:4px 4px; }
+.pl-progress--stripe .pl-progress__fill {
+  background-image: repeating-linear-gradient(45deg, var(--blood) 0 8px, var(--blood-deep) 8px 16px); }
+
+/* indeterminate bar */
+.pl-progress--indet .pl-progress__bar { position:absolute; top:0; bottom:0; width:34%;
+  background:var(--blood); animation: pl-indeterminate 1.15s var(--ease-out) infinite; }
+
+/* segmented blocks */
+.pl-seg { display:flex; gap:3px; }
+.pl-seg span { width:16px; height:18px; background:var(--surf3); border:1px solid var(--line); }
+.pl-seg span.on { background:var(--blood); border-color:var(--blood); }
+
+/* boot / percent loader */
+.pl-boot { font-family:var(--font-mono); font-size:13px; color:var(--ink); }
+.pl-boot .pct { color:var(--blood-hi); }
+.pl-boot .track { height:10px; background:var(--surf2); border:1px solid var(--line-strong);
+  margin-top:8px; position:relative; overflow:hidden; }
+.pl-boot .track i { position:absolute; inset:0 auto 0 0; width:var(--val,0%); background:var(--toxic); }
+
+/* ============================================================
+   3 · SKELETON (dither pulse)
+   ============================================================ */
+.pl-skel { background:var(--surf2); position:relative; overflow:hidden; }
+.pl-skel::after { content:""; position:absolute; inset:0;
+  background:linear-gradient(90deg, transparent, rgba(236,231,219,.08), transparent);
+  background-size:180% 100%; animation: pl-shimmer 1.4s linear infinite; }
+.pl-skel.line { height:12px; margin:8px 0; }
+.pl-skel.line.short { width:52%; }
+.pl-skel.block { height:80px; }
+.pl-skel.avatar { width:44px; height:44px; border-radius:50%; }
+
+/* ============================================================
+   4 · RELOAD / REFRESH
+   ============================================================ */
+.pl-reload { width:40px; height:40px; display:grid; place-items:center; cursor:pointer;
+  background:var(--surf2); border:1px solid var(--line-strong); color:var(--ink); }
+.pl-reload svg { width:20px; height:20px; }
+.pl-reload:hover { border-color: var(--blood-line); color: var(--blood-hi); }
+.pl-reload.spin svg { animation: pl-spin .6s var(--ease-out); }
+.pl-reload.loading svg { animation: pl-spin .8s linear infinite; color: var(--blood); }
+
+/* ============================================================
+   5 · TOGGLES / SWITCH (pixel)
+   ============================================================ */
+.pl-switch { width:52px; height:26px; background:var(--surf3); border:1px solid var(--line-strong);
+  position:relative; cursor:pointer; transition: background .16s; }
+.pl-switch i { position:absolute; top:2px; left:2px; width:20px; height:20px; background:var(--dim);
+  transition: left .16s steps(3), background .16s; }
+.pl-switch.on { background:var(--blood-soft); border-color:var(--blood-line); }
+.pl-switch.on i { left:28px; background:var(--blood); }
+
+/* ============================================================
+   6 · UPLOAD (dropzone + progress + states)
+   ============================================================ */
+.pl-upload { border:1px dashed var(--line-strong); background:var(--elevated); padding:22px;
+  text-align:center; font-family:var(--font-mono); color:var(--dim); transition: all .16s;
+  position:relative; overflow:hidden; }
+.pl-upload .ic { font-family:var(--font-pixel); color:var(--ink); font-size:22px; }
+.pl-upload.drag { border-color:var(--blood); color:var(--ink); background:var(--surface); }
+.pl-upload.drag::after { content:""; position:absolute; inset:0; pointer-events:none;
+  background:var(--blood-soft); }
+.pl-file { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--surf2);
+  border:1px solid var(--line); font-family:var(--font-mono); font-size:12px; color:var(--ink); }
+.pl-file .tag { font-family:var(--font-pixel); font-size:9px; color:var(--bone); background:var(--blood);
+  padding:3px 5px; }
+.pl-file .bar { flex:1; height:6px; background:var(--surf3); position:relative; overflow:hidden; }
+.pl-file .bar i { position:absolute; inset:0 auto 0 0; width:0; background:var(--toxic); transition: width .2s linear; }
+.pl-file .pct { color:var(--toxic); min-width:38px; text-align:right; }
+.pl-file.done .tag { background:var(--toxic); }
+.pl-file.done .pct { color:var(--toxic); }
+
+/* packet-stream upload glyph */
+.pl-packets { display:inline-flex; gap:4px; }
+.pl-packets span { width:8px; height:8px; background:var(--blood); animation: pl-pulse .8s infinite; }
+.pl-packets span:nth-child(2){animation-delay:.12s} .pl-packets span:nth-child(3){animation-delay:.24s}
+.pl-packets span:nth-child(4){animation-delay:.36s} .pl-packets span:nth-child(5){animation-delay:.48s}
+
+/* ============================================================
+   7 · SIDEBAR (slide + stagger + glitch reveal)
+   ============================================================ */
+.pl-side { width:210px; background:var(--elevated); border-right:1px solid var(--line-strong);
+  padding:14px 0; overflow:hidden; }
+.pl-side__brand { font-family:var(--font-pixel); font-size:14px; color:var(--ink); padding:6px 16px 14px; }
+.pl-side__brand .one { color:var(--blood); }
+.pl-side a { display:flex; align-items:center; gap:10px; padding:10px 16px; text-decoration:none;
+  font-family:var(--font-pixel); font-size:10px; text-transform:uppercase; letter-spacing:.04em;
+  color:var(--dim); border-left:3px solid transparent; }
+.pl-side a .gl { font-family:var(--font-mono); color:var(--faint); }
+.pl-side a:hover { color:var(--ink); background:var(--surf2); }
+.pl-side a.on { color:var(--blood-hi); border-left-color:var(--blood); }
+.pl-side a.on .gl { color:var(--blood); }
+/* stagger-in when .in is present */
+.pl-side.in a { animation: pl-rise .4s var(--ease-out) both; }
+.pl-side.in a:nth-child(2){animation-delay:.04s} .pl-side.in a:nth-child(3){animation-delay:.09s}
+.pl-side.in a:nth-child(4){animation-delay:.14s} .pl-side.in a:nth-child(5){animation-delay:.19s}
+.pl-side.in a:nth-child(6){animation-delay:.24s} .pl-side.in a:nth-child(7){animation-delay:.29s}
+
+/* collapsible shell */
+.pl-shell { display:flex; border:1px solid var(--line-strong); background:var(--bg); overflow:hidden; }
+.pl-shell .pl-side { transition: width .24s var(--ease-out), padding .24s; }
+.pl-shell.collapsed .pl-side { width:52px; }
+.pl-shell.collapsed .pl-side .label,.pl-shell.collapsed .pl-side__brand .rest { display:none; }
+
+/* ============================================================
+   8 · TEXT (typing + glitch reveal)
+   ============================================================ */
+.pl-type { font-family:var(--font-mono); color:var(--ink); border-right:.5em solid var(--bone);
+  white-space:nowrap; overflow:hidden; }
+.pl-glitchtext { position:relative; display:inline-block; font-family:var(--font-display);
+  font-weight:900; font-style:italic; text-transform:uppercase; color:var(--ink); }
+.pl-glitchtext::before,.pl-glitchtext::after { content:attr(data-text); position:absolute; left:0; top:0;
+  width:100%; pointer-events:none; opacity:.9; }
+.pl-glitchtext::before { color:var(--blood); animation: pla-glitch 2.2s steps(3) infinite; }
+.pl-glitchtext::after { color:var(--toxic); animation: pla-glitch 2.2s steps(3) infinite reverse; }
+
+/* ============================================================
+   9 · TOAST / NOTIFICATION (glitch-in, no fade-from-nothing)
+   ============================================================ */
+.pl-toast { display:inline-flex; align-items:center; gap:12px; padding:12px 16px; background:var(--elevated);
+  border:1px solid var(--line-strong); border-left:3px solid var(--blood); box-shadow:4px 4px 0 rgba(0,0,0,.5);
+  font-family:var(--font-mono); font-size:13px; color:var(--ink); }
+.pl-toast .ic { font-family:var(--font-pixel); color:var(--blood-hi); }
+.pl-toast.in { animation: pl-rise .34s var(--ease-out) both; }
+
+/* ============================================================
+   10 · BUTTONS (press + hover)
+   ============================================================ */
+.pl-btn { font-family:var(--font-pixel); font-size:11px; text-transform:uppercase; letter-spacing:.04em;
+  padding:11px 18px; border:1px solid var(--blood); background:var(--blood); color:var(--bone);
+  cursor:pointer; box-shadow:3px 3px 0 rgba(0,0,0,.6); transition: transform .09s, box-shadow .09s, background .09s; }
+.pl-btn:hover { background:var(--blood-hi); transform:translate(-1px,-1px); box-shadow:4px 4px 0 rgba(0,0,0,.6); }
+.pl-btn:active { transform:translate(3px,3px); box-shadow:0 0 0 rgba(0,0,0,.6); background:var(--blood-deep); }
+.pl-btn.ghost { background:transparent; color:var(--ink); border-color:var(--line-strong); box-shadow:none; }
+.pl-btn.ghost:hover { border-color:var(--blood); color:var(--blood-hi); background:var(--surf2); transform:none; }
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration:.001ms !important; animation-iteration-count:1 !important; }
+}

@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Scop3 — Documentación</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Saira+Condensed:wght@700;800;900&family=Saira:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
+:root{
+  --ink:#0A0A0B;--ink2:#0F0F11;--ink3:#141416;--line:#2D2D32;
+  --bone:#ECE7DB;--bone2:#8F897B;--bone3:#6C6759;--bonep:#F4F1E9;
+  --blood:#B5202C;--bloodh:#D8333F;--toxic:#7E8A55;--mustard:#C49A3C;--bruise:#6E5F84;
+  --pixel:'Silkscreen','JetBrains Mono',monospace;--display:'Saira Condensed',sans-serif;
+  --mono:'JetBrains Mono',monospace;--sans:'Saira',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--ink);color:var(--bone);font-family:var(--sans);font-size:10.5pt;line-height:1.55;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:A4;margin:16mm 15mm}
+.wrap{padding:0}
+/* cover */
+.cover{height:262mm;display:flex;flex-direction:column;justify-content:center;page-break-after:always;
+  border:1px solid var(--line);padding:26mm 20mm;position:relative;background:
+   linear-gradient(rgba(236,231,219,.035) 1px,transparent 1px),
+   linear-gradient(90deg,rgba(236,231,219,.035) 1px,transparent 1px);background-size:9mm 9mm}
+.cover .mark{width:74px;height:74px;image-rendering:pixelated;margin-bottom:14mm}
+.cover h1{font-family:var(--display);font-weight:900;font-size:52pt;line-height:.98;margin:0;color:var(--bonep);
+  text-transform:uppercase;letter-spacing:-.5px}
+.cover .kick{font-family:var(--pixel);font-size:9pt;letter-spacing:.24em;color:var(--blood);text-transform:uppercase;margin:0 0 6mm}
+.cover .tagline{font-size:13pt;color:var(--bone);max-width:150mm;margin:8mm 0 0;border-left:3px solid var(--blood);padding-left:6mm}
+.cover .meta{position:absolute;left:20mm;right:20mm;bottom:22mm;font-family:var(--mono);font-size:9pt;color:var(--bone2);
+  display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:5mm}
+.cover .wm{position:absolute;left:20mm;bottom:34mm;height:26px;opacity:.9}
+/* headings */
+h1,h2,h3,h4{font-family:var(--display);color:var(--bonep);line-height:1.1;break-after:avoid}
+h1{font-size:22pt;text-transform:uppercase;border-bottom:2px solid var(--blood);padding-bottom:2mm;margin:0 0 5mm}
+h2{font-size:16pt;text-transform:uppercase;color:var(--bonep);margin:9mm 0 3mm;padding-left:5mm;
+  border-left:4px solid var(--blood);break-before:auto}
+h3{font-size:12.5pt;color:var(--bloodh);margin:6mm 0 2mm}
+h4{font-size:11pt;color:var(--bone);margin:4mm 0 1mm}
+p{margin:0 0 2.6mm}
+a{color:var(--bloodh);text-decoration:none;word-break:break-all}
+strong{color:var(--bonep)}
+em{color:var(--bone)}
+hr{border:0;border-top:1px solid var(--line);margin:6mm 0}
+blockquote{border-left:3px solid var(--blood);background:var(--ink2);margin:3mm 0;padding:3mm 5mm;color:var(--bone);font-style:italic}
+ul,ol{margin:1.5mm 0 3mm;padding-left:6mm}
+li{margin:1mm 0}
+code{font-family:var(--mono);font-size:9pt;background:var(--ink3);color:var(--bonep);padding:.4mm 1.4mm;border:1px solid var(--line)}
+pre{background:var(--ink2);border:1px solid var(--line);border-left:3px solid var(--bruise);padding:3mm 4mm;overflow:hidden;
+  white-space:pre-wrap;word-break:break-word;margin:2mm 0 4mm;break-inside:avoid}
+pre code{background:none;border:0;padding:0;font-size:8.6pt;color:var(--bone)}
+table{width:100%;border-collapse:collapse;font-size:8.8pt;margin:2mm 0 5mm;break-inside:avoid}
+th,td{border:1px solid var(--line);padding:1.6mm 2.4mm;text-align:left;vertical-align:top}
+th{background:var(--ink3);color:var(--bonep);font-family:var(--pixel);font-size:7.4pt;letter-spacing:.06em;text-transform:uppercase}
+td code{font-size:8.4pt}
+tr{break-inside:avoid}
+/* the doc's own "Índice" list */
+h2#índice + ul,h2[id^='indice'] + ul{columns:2;column-gap:10mm;font-family:var(--mono);font-size:9pt}
+h2,h3{page-break-after:avoid}
+</style></head>
+<body><div class="wrap">
+<section class="cover">
+  <img class="mark" src="file:///C:/Users/gotz7/scop3/scop3/reporting/assets/brand/logo-mark.svg" alt="P1">
+  <p class="kick">Verificador anti-fraude multicanal</p>
+  <h1>Scop3</h1>
+  <p class="tagline">Análisis forense explicable de correos, capturas de chat/redes, URLs y dominios.
+     Estático, pasivo y offline-first. Una señal, no una prueba.</p>
+  <img class="wm" src="file:///C:/Users/gotz7/scop3/scop3/reporting/assets/brand/logo-peludin.svg" alt="pelud1n">
+  <div class="meta"><span>pelud1n · Juan Carlos Curras Gil</span><span>Documentación · github.com/jail3d/scop3</span></div>
+</section>
+<h1 id="scop3-verificador-anti-fraude-multicanal-explicable-y-offline-first">Scop3 — Verificador anti-fraude multicanal, explicable y offline-first</h1>
+<blockquote>
+<p><strong>Una señal, no una prueba.</strong> Scop3 analiza correos, capturas de chat/redes, URLs y dominios de
+forma 100 % <strong>estática y pasiva</strong>, funciona <strong>sin conexión y sin registrarte en nada</strong>, y explica
+<em>por qué</em> cada veredicto — con evidencias, factores contribuyentes y mapeo MITRE ATT&amp;CK / D3FEND.</p>
+</blockquote>
+<p>Autor: <strong>pelud1n</strong> (Juan Carlos Curras Gil) · Red/Purple Team · <code>github.com/jail3d/scop3</code></p>
+<hr>
+<h2 id="indice">Índice</h2>
+<ol>
+<li><a href="#1-qué-es-scop3">Qué es Scop3</a></li>
+<li><a href="#2-filosofía-y-principios-de-diseño">Filosofía y principios de diseño</a></li>
+<li><a href="#3-inspiraciones">Inspiraciones</a></li>
+<li><a href="#4-arquitectura">Arquitectura</a></li>
+<li><a href="#5-canales-soportados">Canales soportados</a></li>
+<li><a href="#6-motor-de-detección--los-9-analizadores">Motor de detección — los 9 analizadores</a></li>
+<li><a href="#7-puntuación-explicable-scoring">Puntuación explicable (scoring)</a></li>
+<li><a href="#8-ocr-inteligente">OCR inteligente</a></li>
+<li><a href="#9-inteligencia-de-amenazas-threat-intel">Inteligencia de amenazas (threat intel)</a></li>
+<li><a href="#10-asistente-llm-local">Asistente LLM local</a></li>
+<li><a href="#11-informes-html--pdf">Informes (HTML / PDF)</a></li>
+<li><a href="#12-internacionalización-eses">Internacionalización (ES/EN)</a></li>
+<li><a href="#13-tecnologías-utilizadas">Tecnologías utilizadas</a></li>
+<li><a href="#14-instalación">Instalación</a></li>
+<li><a href="#15-uso-por-línea-de-comandos-cli">Uso por línea de comandos (CLI)</a></li>
+<li><a href="#16-uso-por-interfaz-gráfica-consola-web">Uso por interfaz gráfica (consola web)</a></li>
+<li><a href="#17-api-http">API HTTP</a></li>
+<li><a href="#18-configuración">Configuración</a></li>
+<li><a href="#19-seguridad-uso-responsable-y-limitaciones">Seguridad, uso responsable y limitaciones</a></li>
+<li><a href="#20-pruebas">Pruebas</a></li>
+<li><a href="#21-hoja-de-ruta">Hoja de ruta</a></li>
+<li><a href="#22-créditos-y-contacto">Créditos y contacto</a></li>
+</ol>
+<hr>
+<h2 id="1-que-es-scop3">1. Qué es Scop3</h2>
+<p><strong>Scop3</strong> es un motor de análisis forense <strong>anti-fraude multicanal</strong>: recibe un correo (<code>.eml</code>/<code>.msg</code>),
+la captura de un chat de WhatsApp/SMS/Telegram, un perfil o web de una red social, o directamente una
+URL/dominio, y emite un <strong>veredicto explicable</strong> (<em>benigno / sospechoso / probable phishing</em>) con una
+puntuación 0–100 y el desglose de <em>por qué</em>.</p>
+<p>Su ángulo diferencial es doble:</p>
+<ul>
+<li><strong>Multicanal de verdad.</strong> El mismo motor entiende correo, capturas (vía OCR), web y URLs. Todo se
+  normaliza a un modelo universal (<code>MessageArtifact</code>) y los <strong>9 analizadores corren igual</strong> sobre
+  cualquier fuente.</li>
+<li><strong>Explicable y honesto.</strong> Cada hallazgo lleva evidencia estructurada, confianza, recomendación y
+  referencia a <strong>MITRE ATT&amp;CK / D3FEND</strong>. La puntuación se descompone en <em>factores contribuyentes</em> para
+  que un analista vea exactamente qué dimensión (cabeceras, URL, adjunto, pretexto…) movió el veredicto.
+  Y la señal de "escrito por IA" es <strong>probabilística y evadible</strong>: una pista, nunca una prueba.</li>
+</ul>
+<p>Además incorpora un <strong>asistente conversacional opcional</strong> (un analista de phishing local sobre Ollama)
+que razona con las propias herramientas de Scop3, y genera <strong>informes con marca</strong> en HTML y PDF.</p>
+<p>Todo pensado para que <strong>cualquiera lo descargue y funcione sin registrarse en nada</strong>: el núcleo corre
+con dependencias ligeras, las capacidades pesadas son extras opcionales y todo lo que toca la red está
+<strong>apagado por defecto</strong>.</p>
+<hr>
+<h2 id="2-filosofia-y-principios-de-diseno">2. Filosofía y principios de diseño</h2>
+<ul>
+<li><strong>Estático y pasivo.</strong> No se ejecutan macros, cargas útiles ni JavaScript; no se envían formularios ni
+  credenciales; ningún adjunto se "detona". Analizar una muestra es de bajo riesgo por diseño.</li>
+<li><strong>Offline-first.</strong> El núcleo y la reputación funcionan <strong>sin conexión</strong> (base local + snapshot
+  embebido). Las comprobaciones en vivo (DNS/RDAP/CT/TLS/fetch) están <strong>OFF por defecto</strong> y, cuando se
+  activan, van protegidas contra SSRF (validación de IP por salto, sin JS, con límite de tamaño).</li>
+<li><strong>Explicable &gt; caja negra.</strong> Reglas transparentes y auditables; el porqué siempre está a la vista.</li>
+<li><strong>La estructura manda sobre la vivacidad.</strong> Una reputación desconocida <strong>nunca baja el riesgo</strong>: se
+  reporta como "desconocida" y decide el humano. Un feed caído da "unknown", no "limpio".</li>
+<li><strong>Degradación elegante.</strong> Si falta una dependencia opcional o no hay red, el analizador afectado emite
+  un <code>INFO</code> explicando qué se saltó — el análisis nunca se rompe ni oculta huecos.</li>
+<li><strong>Privacidad y cero fricción.</strong> Sin cuentas, sin telemetría, sin claves para lo esencial. Los secretos
+  (si los usas) se leen <strong>solo de variables de entorno</strong>, jamás del fichero de configuración ni de la UI.</li>
+<li><strong>Bilingüe (ES/EN).</strong> Interfaz e informes en español por defecto, con selector a inglés en caliente.</li>
+</ul>
+<hr>
+<h2 id="3-inspiraciones">3. Inspiraciones</h2>
+<ul>
+<li><strong>Estética DEDSEC / 1-bit (Watch Dogs, hacktivismo DIY).</strong> La identidad visual es sobria y brutalista:
+  negro tinta <code>#0A0A0B</code>, hueso <code>#ECE7DB</code> y rojo sangre <code>#B5202C</code>, tipografía pixel <em>Silkscreen</em>, cromo
+  estilo Win9x, texturas dither, scanlines/CRT y glitch de canal — <strong>sin neón</strong>.</li>
+<li><strong>"Entiendo el ataque tan bien que lo detecto".</strong> El proyecto nace de estudiar phishing/scam a fondo y
+  volcarlo en un <strong>detector explicable</strong>, en vez de publicar un motor de ataque.</li>
+<li><strong>Herramientas forenses y de threat intel de referencia</strong> (dnstwist para typosquats, análisis de
+  cabeceras/received-chain, feeds abiertos de phishing, taxonomías MITRE ATT&amp;CK / D3FEND).</li>
+<li><strong>Detección de autoría por IA</strong> (estilometría, burstiness, perplejidad) como señal orthogonal para la
+  ola de fraude generado con modelos de lenguaje.</li>
+</ul>
+<hr>
+<h2 id="4-arquitectura">4. Arquitectura</h2>
+<p><strong>Pipeline</strong> (orquestado en <code>scop3/pipeline.py</code>):</p>
+<pre><code>entrada (.eml/.msg | imagen | URL | texto)
+        │
+        ▼
+  ingest / parser  ──►  MessageArtifact  (modelo universal, source_type: email/chat/web/social/url)
+        │
+        ▼
+  9 analizadores  (cada uno: Artifact → list[Finding])
+        │
+        ▼
+  risk_engine  (noisy-OR + atribución explicable)  ──►  AnalysisResult (score, verdict, contribuciones, IOCs)
+        │
+        ▼
+  reporting  (HTML + PDF con marca, ES/EN)
+</code></pre>
+<p><strong>Modelo de datos universal</strong> (<code>scop3/core/models.py</code>, pydantic v2):</p>
+<ul>
+<li><code>MessageArtifact</code> / <code>EmailArtifact</code>: sobre (from/to/reply-to/return-path/sender), asunto/fechas,
+  cuerpo (texto y HTML), <code>urls</code> (con <code>href</code> y <code>display_text</code> separados), adjuntos (nombre, MIME, tamaño,
+  SHA-256, bytes), cabeceras, <code>received_chain</code> (saltos con IP/host/timestamps/delays), <code>auth_results</code>
+  (SPF/DKIM/DMARC declarados y revalidados), y campos multicanal (<code>phones</code>, <code>handles</code>, <code>image_sha256</code>,
+  <code>ocr_engine</code>, <code>ocr_confidence</code>, <code>ocr_theme</code>, <code>sender_hint</code>).</li>
+<li><code>Finding</code>: <code>id</code> estable (p. ej. <code>HEADER_FROM_RETURNPATH_MISMATCH</code>), <code>category</code>, <code>severity</code>, <code>title</code>,
+  <code>description</code>, <code>evidence</code>, <code>confidence</code>, <code>recommendation</code>, <code>tags</code>, <code>attack_technique</code> (MITRE),
+  <code>defense_ref</code> (D3FEND) e <code>i18n_key</code>/<code>i18n_params</code> para traducción.</li>
+<li><code>AnalysisResult</code>: <code>findings</code>, <code>score</code> (0–100), <code>verdict</code>, <code>contributions</code> (atribución por categoría),
+  <code>authorship</code> (opcional), <code>summary</code>, <code>iocs</code>, <code>analyzer_status</code> (ok / skipped / degraded / error).</li>
+</ul>
+<p><strong>Enumeraciones:</strong> <code>Severity</code> (info/low/medium/high/critical) · <code>Verdict</code>
+(benign/suspicious/likely_phishing) · <code>Category</code> (header/auth/url/attachment/content/ai_authorship/
+scam/web/brand/intel/other) · <code>SourceType</code> (email/chat/web/social/url).</p>
+<p><strong>Estructura de paquetes</strong> (<code>scop3/</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Módulo</th>
+<th>Rol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core/</code></td>
+<td>Modelos, parser RFC822, config, dominios, IOCs, utilidades de texto, i18n, settings runtime</td>
+</tr>
+<tr>
+<td><code>ingest/</code></td>
+<td>Normalización multicanal → artefacto (OCR inteligente, layout, tipos)</td>
+</tr>
+<tr>
+<td><code>analyzers/</code></td>
+<td>Los 9 analizadores de detección</td>
+</tr>
+<tr>
+<td><code>intel/</code></td>
+<td><code>ThreatIntelStore</code>: reputación offline-first (SQLite) + APIs opcionales con clave</td>
+</tr>
+<tr>
+<td><code>scoring/</code></td>
+<td><code>risk_engine</code>: agregación noisy-OR + atribución explicable</td>
+</tr>
+<tr>
+<td><code>reporting/</code></td>
+<td>Informes HTML/PDF con marca + plantillas + assets servidos en <code>/assets</code></td>
+</tr>
+<tr>
+<td><code>api/</code></td>
+<td>Servicio FastAPI: rutas de análisis + consola web</td>
+</tr>
+<tr>
+<td><code>llm/</code></td>
+<td>Asistente local opcional (cliente Ollama/OpenAI/mock, herramientas, sesiones, búsqueda web)</td>
+</tr>
+<tr>
+<td><code>eval/</code></td>
+<td>Benchmark sintético + métricas (ROC, matriz de confusión)</td>
+</tr>
+<tr>
+<td><code>pipeline.py</code> · <code>cli.py</code></td>
+<td>Orquestación y línea de comandos</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="5-canales-soportados">5. Canales soportados</h2>
+<ul>
+<li><strong>Correo</strong> (<code>.eml</code> RFC822, <code>.msg</code> de Outlook con el extra <code>[msg]</code>): forense de cabeceras completo,
+  URLs, adjuntos, pretexto y autoría IA.</li>
+<li><strong>Chat / redes (capturas)</strong>: OCR inteligente de WhatsApp/SMS/Telegram, DMs o perfiles → biblioteca de
+  patrones de estafa (ES+EN), URLs, marca e intel.</li>
+<li><strong>Web / URL</strong>: verificación de dominio contra plataformas oficiales, typosquat/homoglifos y, si lo
+  activas, DNS/RDAP/TLS/CT y estructura segura de la página.</li>
+</ul>
+<p>Sea cual sea el origen, todo se normaliza al mismo <code>MessageArtifact</code> y <strong>los 9 analizadores corren igual</strong>.</p>
+<hr>
+<h2 id="6-motor-de-deteccion-los-9-analizadores">6. Motor de detección — los 9 analizadores</h2>
+<p>Orden fijo del pipeline: cabeceras → URLs → adjuntos → contenido → autoría IA → estafa → marca → web en
+vivo → threat intel. Cada analizador va envuelto en <code>try/except</code>: si falla, se registra en
+<code>analyzer_status</code> y el análisis continúa.</p>
+<h3 id="61-forense-de-cabeceras-header_forensics">6.1 Forense de cabeceras (<code>header_forensics</code>)</h3>
+<p>Reconstruye la <strong>cadena Received</strong> y valida autenticación.
+- <strong>Ruta de entrega:</strong> <code>HEADER_RECEIVED_PATH</code> (info), saltos sin fecha, <strong>delay negativo</strong> ("viaje en el
+  tiempo", MEDIUM), hueco &gt;6 h, <strong>zigzag de IP privada</strong> entre públicas (inyección de cabeceras), origen
+  privado.
+- <strong>Autenticación declarada:</strong> <code>HEADER_SPF_FAIL</code> / <code>SPF_SOFTFAIL</code>, <code>HEADER_DKIM_UNVERIFIED</code>,
+  <code>HEADER_DMARC_FAIL</code> (HIGH si el <code>From</code> es una marca).
+- <strong>Revalidación independiente</strong> (opcional, extra <code>[headers]</code>): SPF/DKIM/DMARC re-verificados; si faltan
+  deps o los bytes RFC822, se emite <code>HEADER_AUTH_REVALIDATION_SKIPPED</code>.
+- <strong>Desalineación:</strong> <code>HEADER_FROM_RETURNPATH_MISMATCH</code>, <code>HEADER_REPLYTO_MISMATCH</code>, <code>HEADER_SENDER_MISMATCH</code>.
+- <strong>Suplantación de marca:</strong> <code>HEADER_DISPLAY_NAME_BRAND_SPOOF</code> (el <em>display name</em> dice "PayPal" pero el
+  dominio no), <code>HEADER_LOOKALIKE_SENDER_DOMAIN</code> (dominio a ≤2 ediciones de la marca u homoglifo).</p>
+<h3 id="62-analisis-de-urls-url_analyzer">6.2 Análisis de URLs (<code>url_analyzer</code>)</h3>
+<ul>
+<li><code>URL_DISPLAY_HREF_MISMATCH</code> (HIGH): el texto dice un host y el <code>href</code> va a otro.</li>
+<li><code>URL_BRAND_IN_SUBDOMAIN</code> (HIGH): <code>paypal.com.secure-desk.com</code>.</li>
+<li><code>URL_PUNYCODE_HOST</code>, <code>URL_HOMOGLYPH_BRAND</code> (spoofing visual), <code>URL_TYPOSQUAT</code> (a 1–2 ediciones).</li>
+<li><code>URL_SHORTENER</code>, <code>URL_DANGEROUS_SCHEME</code> (<code>data:</code>/<code>javascript:</code>/<code>file:</code>), <code>URL_IP_HOST</code>,
+  <code>URL_USERINFO_AUTHORITY</code> (<code>http://paypal.com@evil.com</code>), <code>URL_EXCESSIVE_SUBDOMAINS</code>,
+  <code>URL_NONSTANDARD_PORT</code>, <code>URL_ENCODED_HOST</code>, <code>URL_LURE_DOMAIN</code> (dominio de palabras cebo:
+  secure/verify/account/login…).</li>
+<li><strong>Resolución segura de redirecciones</strong> (opcional, OFF): solo <code>HEAD</code>, sin JS ni cuerpo, valida cada
+  salto contra IP privada (guardia SSRF), con tope de saltos; detecta destino real oculto y bloqueos
+  internos.</li>
+<li>Todos los <code>href</code> se muestran <strong>defanged</strong> (neutralizados) en los informes: nunca se renderiza un enlace
+  vivo.</li>
+</ul>
+<h3 id="63-analisis-de-adjuntos-attachment_analyzer">6.3 Análisis de adjuntos (<code>attachment_analyzer</code>)</h3>
+<ul>
+<li><strong>Estructura y magic-bytes:</strong> inventario por adjunto (nombre, MIME, tipo real por firma, tamaño),
+  vacío/truncado, sobredimensionado.</li>
+<li><strong>Extensiones peligrosas:</strong> <code>ATTACH_DOUBLE_EXTENSION</code> (<code>factura.pdf.exe</code>), <code>ATTACH_EXECUTABLE_EXTENSION</code>.</li>
+<li><strong>Tipo declarado ≠ real:</strong> <code>ATTACH_TYPE_MISMATCH</code> (dice PDF, es un ejecutable PE).</li>
+<li><strong>Macros Office (OOXML y OLE legado):</strong> <code>ATTACH_MACRO_AUTOEXEC</code> (HIGH/CRITICAL con disparadores
+  AutoOpen/Document_Open + primitivas Shell/powershell/URLDownloadToFile…), <code>ATTACH_MACRO_PRESENT</code>.</li>
+<li><strong>PDF con contenido activo:</strong> <code>/OpenAction</code>, <code>/JavaScript</code>, <code>/Launch</code>, <code>/EmbeddedFile</code>…</li>
+<li><strong>Archivos comprimidos:</strong> cifrados, con ejecutables dentro, anidados.</li>
+<li><strong>VirusTotal</strong> (opcional, solo <em>lookup</em> de hash, nunca sube el fichero): <code>ATTACH_VT_MALICIOUS</code> (CRITICAL
+  si ≥5 motores).</li>
+<li>Sin <code>python-magic</code> ni <code>oletools</code>, usa tablas de firmas y escaneo de bytes propios (degradación elegante).</li>
+</ul>
+<h3 id="64-nlp-de-contenido-pretexto-content_nlp">6.4 NLP de contenido / pretexto (<code>content_nlp</code>)</h3>
+<p>Familias de señal (bilingües EN+ES), con <strong>peso por co-ocurrencia</strong> (una sola señal suave = MEDIUM/LOW;
+varias juntas escalan a HIGH):
+- Petición de credenciales/OTP, suplantación de autoridad ("equipo de seguridad"), urgencia fabricada,
+  amenaza/consecuencia, cebo financiero, saludo genérico ("Estimado cliente"), y <strong>texto oculto</strong> (CSS
+  <code>display:none</code>, blanco sobre blanco…).</p>
+<h3 id="65-autoria-por-ia-ai_authorship-senal-probabilistica">6.5 Autoría por IA (<code>ai_authorship</code>) — señal probabilística</h3>
+<p>Ensamble de señales para estimar P(escrito por un LLM):
+- <strong>Burstiness</strong> (variación de longitud de frase; el humano es "irregular", el LLM uniforme),
+  <strong>estilometría</strong> (boilerplate de asistente, contracciones, faltas, riqueza léxica), <strong>perplejidad</strong>
+  (opcional, GPT-2, extra <code>[ai]</code>) y <strong>juez LLM</strong> (opcional).
+- Etiqueta <em>human / uncertain / ai</em>, con encogimiento en textos cortos para no sobre-afirmar. <strong>Tope
+  MEDIUM</strong> — es una pista, nunca prueba. Hallazgo <code>AI_AUTHORSHIP_LIKELY</code>.</p>
+<h3 id="66-patrones-de-estafa-scam_patterns-bilingue-esen">6.6 Patrones de estafa (<code>scam_patterns</code>) — bilingüe ES+EN</h3>
+<p>Nueve familias con severidad que escala según señales coercitivas co-ocurrentes:
+<code>SCAM_PARCEL_SMISHING</code> (paquetería/tasa), <code>SCAM_BANK_OTP_BIZUM</code>, <code>SCAM_FAMILY_IN_DISTRESS</code>
+("hijo en apuros"/número nuevo), <code>SCAM_INVESTMENT_CRYPTO</code>, <code>SCAM_PRIZE_LOTTERY</code>, <code>SCAM_TECH_SUPPORT</code>,
+<code>SCAM_ROMANCE</code>, <code>SCAM_FAKE_JOB</code>, <code>SCAM_FAKE_RENTAL</code>, y <strong><code>SCAM_QUISHING</code></strong> (QR malicioso, HIGH) que salta
+incluso en imágenes sin texto. Detecta remitente anómalo (freemail que dice ser un banco, prefijo raro).</p>
+<h3 id="67-verificacion-de-marca-platform_verify">6.7 Verificación de marca (<code>platform_verify</code>)</h3>
+<p>Dataset <strong><code>data/official_domains.yaml</code></strong> (dominios oficiales por marca, 100 % offline, auditable):
+- <code>BRAND_IMPERSONATION</code> (HIGH): el host evoca una marca pero el dominio registrable no está en su lista.
+- <code>BRAND_TYPOSQUAT_PERMUTATION</code> (HIGH): generación de permutaciones estilo <strong>dnstwist</strong> (borrados,
+  inserciones, transposiciones, homoglifos/leet, cambios de TLD) — caza <code>paypa1.com</code>, <code>paypal.co</code>, etc.
+- <code>BRAND_VERIFIED_OFFICIAL</code> (info): el dominio es oficial (nunca baja el riesgo por sí solo).
+- Chequeo de registro en vivo (DNS/RDAP) opcional y apagado por defecto.</p>
+<h3 id="68-web-en-vivo-web_live-todo-off-por-defecto">6.8 Web en vivo (<code>web_live</code>) — todo OFF por defecto</h3>
+<p>Con <code>allow_network=true</code> y toggles individuales: <strong>edad del dominio</strong> (RDAP; <code>WEB_DOMAIN_VERY_YOUNG</code> &lt;90
+días), <strong>TLS</strong> (reciente/autofirmado/caducado/CN-SAN mismatch), <strong>Certificate Transparency</strong> (crt.sh),
+y <strong>fetch seguro</strong> (<code>HEAD</code>, sin JS ni envío de formularios) que detecta formularios de credenciales, JS
+ofuscado y wrappers de redirección. Guardia SSRF por salto, timeouts y tope de tamaño.</p>
+<h3 id="69-threat-intel-threat_intel">6.9 Threat intel (<code>threat_intel</code>)</h3>
+<p>Reputación <strong>offline-first</strong> (SQLite) de dominio/URL/IP contra feeds gratis (OpenPhish,
+Phishing.Database, phishunt, PhishStats, Tranco como allowlist) y, opcionalmente, APIs con clave
+(VirusTotal/URLhaus/AbuseIPDB/Safe Browsing). <code>INTEL_MALICIOUS_*</code> (HIGH), <code>INTEL_ALLOWLIST</code> (info),
+<code>INTEL_NO_HITS</code> (info). Lo desconocido se reporta como desconocido, nunca como limpio.</p>
+<hr>
+<h2 id="7-puntuacion-explicable-scoring">7. Puntuación explicable (scoring)</h2>
+<p><code>scop3/scoring/risk_engine.py</code> combina los hallazgos como evidencia independiente (<strong>noisy-OR</strong>):</p>
+<pre><code>p_i          = min(0.99, puntos_severidad × confianza × peso_categoría / 100)
+p_final      = 1 − ∏ (1 − p_i)          (rendimientos decrecientes)
+score        = round(100 × p_final, 1)
+</code></pre>
+<ul>
+<li><strong>Puntos por severidad:</strong> info 0, low 6, medium 16, high 30, critical 55 (antes de pesar por categoría).</li>
+<li><strong>Pesos por categoría</strong> configurables (p. ej. marca 1.3×, intel 1.35×, adjunto 1.25×, autoría IA 0.6×).</li>
+<li><strong>Atribución explicable:</strong> para cada categoría se calcula su contribución marginal
+  (<code>score − score_sin_esa_categoría</code>), se renormaliza y se devuelven los <strong>5 factores principales</strong>.</li>
+<li><strong>Umbrales de veredicto:</strong> <code>≥ likely_phishing_threshold</code> (60) → <em>probable phishing</em>;
+  <code>≥ suspicious_threshold</code> (30) → <em>sospechoso</em>; si no, <em>benigno</em>.</li>
+<li>Cada hallazgo lleva <strong>MITRE ATT&amp;CK</strong> (T1566.002 phishing, T1656 suplantación, T1660 smishing…) y
+  <strong>D3FEND</strong> (D3-URLA, D3-DNRA, D3-MA, D3-HS), más <strong>IOCs</strong> residuales (dominios/URLs/IPs/emails) con
+  reputación para escalar a un equipo.</li>
+</ul>
+<hr>
+<h2 id="8-ocr-inteligente">8. OCR inteligente</h2>
+<p>Ingesta de capturas (<code>scop3/ingest/</code>), extra opcional <code>[ocr]</code>:
+- <strong>Motores</strong> conmutables: <strong>EasyOCR</strong> (por defecto) o <strong>Tesseract</strong>; salida estructurada por token
+  (texto + bbox + confianza).
+- <strong>Modo oscuro automático:</strong> inversión previa si la imagen es de tema oscuro.
+- <strong>Orden de lectura</strong> reconstruido (agrupa tokens en líneas y ordena de arriba-abajo, izquierda-derecha).
+- <strong>Atribución de remitente</strong> desde la cabecera del chat (@handle en el 18 % superior, o teléfono).
+- <strong>Decodificación de QR</strong> (quishing) con OpenCV → las URLs entran al pipeline y disparan <code>SCAM_QUISHING</code>.
+- <strong>Corrección difusa de URLs</strong> (rn→m, 0↔o, 1↔l…) validada contra dominios registrables reales.
+- <strong>Propagación de confianza:</strong> la confianza mediana del OCR atenúa la confianza de los hallazgos cuando
+  la calidad es baja (con un <code>OCR_LOW_CONFIDENCE</code> informativo).</p>
+<hr>
+<h2 id="9-inteligencia-de-amenazas-threat-intel">9. Inteligencia de amenazas (threat intel)</h2>
+<p><code>ThreatIntelStore</code> (<code>scop3/intel/threat_intel.py</code>): SQLite local con <strong>snapshot embebido</strong> para
+funcionar desde el primer arranque sin red. <code>scop3 feeds update</code> sincroniza feeds <strong>gratis y sin clave</strong>;
+las APIs con clave son opcionales y están apagadas. Búsquedas indexadas e instantáneas; un feed caído
+degrada a "unknown", nunca baja el riesgo.</p>
+<hr>
+<h2 id="10-asistente-llm-local">10. Asistente LLM local</h2>
+<p>Un <strong>analista de phishing conversacional opcional</strong> sobre <strong>Ollama</strong>, <strong>apagado por defecto</strong> y sin
+claves. Razona con las herramientas de Scop3, recuerda la conversación (sesiones persistentes),
+trabaja sobre archivos que adjuntas y —si lo permites— busca/lee en la web y ve imágenes.</p>
+<p><strong>Cómo activarlo:</strong>
+1. <code>ollama pull llama3.1</code>
+2. <code>ollama create scop3-phish -f docs/scop3-phish.Modelfile</code>
+3. En la consola → <strong>Ajustes</strong>: <code>enable_assistant</code> on, <code>backend=ollama</code>, <code>model=scop3-phish</code>. Para
+   visión: <code>allow_vision</code> on + <code>vision_model=llama3.2-vision</code>. Para web: <code>allow_network</code> on + los toggles
+   <code>allow_web_search</code>/<code>allow_web_fetch</code> y añade las herramientas a <code>allowed_tools</code>.</p>
+<p><strong>Backends:</strong> <code>ollama</code> (local, recomendado), <code>openai</code> (API compatible; clave por env <code>OPENAI_API_KEY</code>),
+<code>mock</code> (offline, para tests, sin GPU).</p>
+<p><strong>Herramientas permisadas (7):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Permiso</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>analyze_content</code></td>
+<td>siempre</td>
+<td>Analiza texto/URL/eml o un <strong>artefacto adjunto</strong> por <code>artifact_id</code></td>
+</tr>
+<tr>
+<td><code>lookup_reputation</code></td>
+<td>siempre</td>
+<td>Reputación offline (dominio/URL/IP)</td>
+</tr>
+<tr>
+<td><code>check_brand</code></td>
+<td>siempre</td>
+<td>Verifica marca/typosquat contra dominios oficiales</td>
+</tr>
+<tr>
+<td><code>generate_typosquats</code></td>
+<td>siempre</td>
+<td>Permutaciones estilo dnstwist</td>
+</tr>
+<tr>
+<td><code>geoip</code></td>
+<td><code>allow_network</code></td>
+<td>Geolocaliza una IP (sin clave)</td>
+</tr>
+<tr>
+<td><code>fetch_page</code></td>
+<td><code>allow_network</code>+<code>allow_web_fetch</code></td>
+<td>Descarga segura de la estructura de una página (sin JS, SSRF-safe)</td>
+</tr>
+<tr>
+<td><code>web_search</code></td>
+<td><code>allow_network</code>+<code>allow_web_search</code></td>
+<td>Búsqueda web sin clave (DuckDuckGo / SearXNG)</td>
+</tr>
+</tbody>
+</table>
+<p>El modelo <strong>solo ve</strong> las herramientas que están en <code>allowed_tools</code> <strong>y</strong> permitidas por los toggles;
+las de red exigen además el maestro <code>allow_network</code>. Las herramientas nunca lanzan: devuelven
+<code>{"error": …}</code>.</p>
+<p><strong>Sesiones y memoria:</strong> SQLite (<code>data/scop3_sessions.sqlite</code>) con sesiones renombrables + auto-título;
+los adjuntos se analizan una vez al subirlos y su <strong>veredicto se inyecta al contexto</strong> para que el modelo
+lo use directamente. <strong>Visión:</strong> adjunta imágenes y, con <code>allow_vision</code>, se pasan al modelo multimodal.
+<strong>Streaming SSE</strong> con eventos <code>status / token / tool_call / tool_result / done / error</code> y una <strong>línea de
+razonamiento en vivo</strong> (pasos de herramienta). El <em>system prompt</em> es defensivo: nunca redacta phishing,
+trata todo contenido descargado como hostil, y cierra con veredicto + razones + una acción segura.</p>
+<hr>
+<h2 id="11-informes-html-pdf">11. Informes (HTML / PDF)</h2>
+<p>Cada análisis genera un <strong>informe con marca</strong> (HTML autocontenido y PDF vía ReportLab) que incluye:
+resumen ejecutivo (veredicto + medidor de score + recuento por severidad), <strong>factores contribuyentes</strong>,
+forense de cabeceras, URLs, adjuntos, señal de autoría IA, estafa/web/marca/intel, <strong>IOCs</strong>, apéndice con
+todos los hallazgos (colapsables por severidad, con MITRE/D3FEND) y un disclaimer de alcance. Paleta
+DEDSEC (ink/bone/blood), y <strong>traducción ES/EN</strong> (<code>GET /report/{id}?format=pdf&amp;lang=es|en</code>).</p>
+<hr>
+<h2 id="12-internacionalizacion-esen">12. Internacionalización (ES/EN)</h2>
+<p><strong>Español por defecto</strong>, inglés disponible con el selector de la consola (cambia UI e idioma de análisis
+en caliente). La detección es <strong>neutral al idioma</strong>: los analizadores guardan el inglés en el objeto y
+además un <code>i18n_key</code>; la traducción ocurre <strong>solo al renderizar</strong> (catálogo <code>scop3/core/i18n/</code>), con
+reserva a inglés si falta una clave. Se traducen veredictos, severidades, categorías, la interfaz y el
+texto de los hallazgos.</p>
+<hr>
+<h2 id="13-tecnologias-utilizadas">13. Tecnologías utilizadas</h2>
+<p><strong>Núcleo (siempre; el pipeline funciona solo con esto):</strong> Python ≥ 3.10, <strong>pydantic v2</strong> (modelos y
+validación), <strong>FastAPI</strong> + <strong>uvicorn</strong> (API y consola), <strong>Jinja2</strong> (plantillas), <strong>ReportLab</strong> (PDF),
+<strong>PyYAML</strong> (config), <strong>requests</strong> (fetch seguro), <code>python-multipart</code> (subidas).</p>
+<p><strong>Extras opcionales (degradación elegante; instala solo lo que necesites):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Extra</th>
+<th>Desbloquea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[headers]</code></td>
+<td>Revalidación SPF/DKIM/DMARC (<code>dnspython</code>, <code>pyspf</code>, <code>dkimpy</code>)</td>
+</tr>
+<tr>
+<td><code>[urls]</code></td>
+<td>TLD parsing, WHOIS, homoglifos, Levenshtein, BeautifulSoup</td>
+</tr>
+<tr>
+<td><code>[attachments]</code></td>
+<td>Macros Office (<code>oletools</code>) y tipo real (<code>python-magic</code>)</td>
+</tr>
+<tr>
+<td><code>[ai]</code></td>
+<td>Perplejidad de autoría IA (<code>transformers</code>, <code>torch</code>, <code>scikit-learn</code>, <code>numpy</code>)</td>
+</tr>
+<tr>
+<td><code>[ocr]</code></td>
+<td>OCR de capturas (<code>easyocr</code>, <code>opencv-python-headless</code>, <code>pillow</code>, <code>pytesseract</code>)</td>
+</tr>
+<tr>
+<td><code>[msg]</code></td>
+<td>Correos <code>.msg</code> de Outlook (<code>extract-msg</code>)</td>
+</tr>
+<tr>
+<td><code>[web]</code></td>
+<td>DNS/RDAP/TLS/CT en vivo (<code>dnspython</code>)</td>
+</tr>
+<tr>
+<td><code>[llm]</code></td>
+<td>Juez/asistente vía OpenAI (<code>openai</code>) — <em>Ollama no requiere dep</em></td>
+</tr>
+<tr>
+<td><code>[plots]</code></td>
+<td>Gráficas de evaluación (<code>matplotlib</code>)</td>
+</tr>
+<tr>
+<td><code>[dev]</code></td>
+<td>Tests (<code>pytest</code>, <code>httpx</code>)</td>
+</tr>
+<tr>
+<td><code>[all]</code></td>
+<td>Todo lo anterior</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Front-end de la consola</strong> (offline, vendorizado en local): <strong>GSAP</strong> (animaciones), fuentes woff2
+self-host (Silkscreen, Saira, Saira Condensed, JetBrains Mono, VT323), texturas y logos del kit DEDSEC,
+y un <strong>fondo procedural</strong> (canvas plasma-mosh). <strong>Sistemas externos opcionales:</strong> <strong>Tesseract</strong> (OCR
+fallback) y <strong>Ollama</strong> (asistente).</p>
+<hr>
+<h2 id="14-instalacion">14. Instalación</h2>
+<p>Requiere <strong>Python ≥ 3.10</strong>. En Windows (PowerShell):</p>
+<pre><code class="language-powershell">git clone https://github.com/jail3d/scop3
+cd scop3
+python -m venv .venv
+.venv\Scripts\activate
+
+# Instalación base (pipeline completo, sin deps pesadas)
+pip install -e .
+
+# O todo de golpe
+pip install -e &quot;.[all]&quot;
+
+# O extras concretos (elige lo que necesites)
+pip install -e &quot;.[ocr]&quot;          # OCR de capturas
+pip install -e &quot;.[headers]&quot;      # revalidación SPF/DKIM/DMARC
+pip install -e &quot;.[urls]&quot;         # inteligencia de URLs
+pip install -e &quot;.[attachments]&quot;  # macros y tipo real de adjuntos
+pip install -e &quot;.[ai]&quot;           # perplejidad de autoría IA
+pip install -e &quot;.[msg]&quot;          # correos .msg de Outlook
+
+# Desarrollo / tests
+pip install -e &quot;.[dev]&quot;
+</code></pre>
+<p><strong>Tesseract (OCR fallback):</strong> instálalo aparte (Windows: instalador de UB-Mannheim o <code>choco install
+tesseract</code>) y ponlo en el <code>PATH</code>, o indica la ruta en <code>config.yaml</code> → <code>ocr.tesseract_cmd</code>.</p>
+<p><strong>Ollama (asistente):</strong> instala desde <code>ollama.ai</code>, luego:</p>
+<pre><code class="language-bash">ollama pull llama3.1
+ollama create scop3-phish -f docs/scop3-phish.Modelfile
+</code></pre>
+<p>Corre en <code>http://localhost:11434</code> por defecto (configurable).</p>
+<hr>
+<h2 id="15-uso-por-linea-de-comandos-cli">15. Uso por línea de comandos (CLI)</h2>
+<p>El punto de entrada es <code>scop3</code> (equivale a <code>scop3.cli:main</code>). Flag global <code>-v</code>/<code>--verbose</code> para logs DEBUG.</p>
+<h3 id="scop3-scan-objetivo-analizador-universal"><code>scop3 scan &lt;objetivo&gt;</code> — analizador universal</h3>
+<p>Enruta por tipo (imagen → OCR; <code>.eml</code>/<code>.msg</code> → parser; URL → ingest) y ejecuta el pipeline completo.
+Flags: <code>--config &lt;ruta&gt;</code>, <code>--json &lt;ruta&gt;</code>, <code>--html &lt;ruta&gt;</code>, <code>--pdf &lt;ruta&gt;</code>.</p>
+<pre><code class="language-bash">scop3 scan mail.eml --html informe.html --pdf informe.pdf
+scop3 scan captura_chat.png --json resultado.json
+scop3 scan &quot;https://paypal.com.secure-verify-desk.com/login&quot;
+scop3 scan mensaje.txt
+</code></pre>
+<h3 id="scop3-analyze-email-alias-especifico-de-correo"><code>scop3 analyze &lt;email&gt;</code> — alias específico de correo</h3>
+<p>Igual que <code>scan</code> pero valida que el fichero <code>.eml</code>/<code>.msg</code> exista primero.</p>
+<pre><code class="language-bash">scop3 analyze muestra_phishing.eml --pdf informe.pdf
+scop3 analyze outlook.msg --html informe.html --json resultado.json
+</code></pre>
+<h3 id="scop3-feeds-statusupdate-inteligencia-de-amenazas"><code>scop3 feeds &lt;status|update&gt;</code> — inteligencia de amenazas</h3>
+<pre><code class="language-bash">scop3 feeds status          # ruta de la BD, nº de indicadores por tipo, última sync
+scop3 feeds update          # sincroniza los feeds gratis (requiere red)
+</code></pre>
+<h3 id="scop3-serve-consola-web-api"><code>scop3 serve</code> — consola web + API</h3>
+<p>Flags: <code>--host</code> (por defecto <code>127.0.0.1</code>), <code>--port</code> (por defecto <code>8000</code>), <code>--reload</code> (desarrollo).</p>
+<pre><code class="language-bash">scop3 serve
+scop3 serve --port 9000
+scop3 serve --host 0.0.0.0 --port 8000
+</code></pre>
+<hr>
+<h2 id="16-uso-por-interfaz-grafica-consola-web">16. Uso por interfaz gráfica (consola web)</h2>
+<p>Arranca con <code>scop3 serve</code> y abre <code>http://127.0.0.1:8000</code>. La consola es DEDSEC/Win9x, con animaciones
+GSAP y fondo plasma; <strong>offline-first</strong>. En la barra lateral: el wordmark <strong>pelud1n</strong>, la navegación, el
+<strong>selector ES/EN</strong> y el pie. Secciones:</p>
+<ul>
+<li><strong>Correo</strong> — arrastra o elige un <code>.eml</code>/<code>.msg</code> y pulsa <em>Analizar</em>. Salida: ventana de veredicto
+  (color), medidor de score, metadatos OCR (si aplica), P(LLM) de autoría, <strong>factores contribuyentes</strong>
+  (barras), hallazgos colapsables por severidad, tabla de IOCs, y botones de <strong>Informe HTML / PDF</strong>.</li>
+<li><strong>Captura (OCR)</strong> — suelta una imagen (PNG/JPG/WebP/GIF/BMP). Muestra motor OCR, confianza, tema
+  (claro/oscuro) y remitente detectado, además del análisis.</li>
+<li><strong>URL / Web</strong> — pega un enlace y pulsa <em>Escanear</em> (Enter también).</li>
+<li><strong>Asistente</strong> — (si está habilitado) chat con el analista LLM: badge de estado (backend/modelo/
+  visión/red/listo), rail de sesiones (renombrar con ✎, nueva, borrar), historial con markdown y
+  <strong>línea de razonamiento</strong> (pasos de herramienta con spinner→✓), adjuntar archivo (.eml/imagen/texto),
+  y composer (Enter envía, Shift+Enter salto).</li>
+<li><strong>Fuentes de amenazas</strong> — estado de la BD de intel y sincronización manual.</li>
+<li><strong>Ajustes</strong> — habilita el asistente y sus permisos (toggles de <code>enable_assistant</code>, <code>allow_network</code>,
+  <code>allow_web_search</code>, <code>allow_web_fetch</code>, <code>allow_vision</code>, <code>memory_enabled</code>, <code>stream</code>), backend/modelo/
+  visión/URL base, proveedor de búsqueda y la <strong>lista de herramientas permitidas</strong>. Los <strong>secretos no se
+  ponen aquí</strong>: solo por variables de entorno.</li>
+<li><strong>Acerca de</strong> — alcance, cobertura y los enlaces del creador.</li>
+</ul>
+<p>El selector <strong>ES/EN</strong> cambia interfaz e informes en caliente (persiste en <code>data/scop3_settings.json</code>).</p>
+<hr>
+<h2 id="17-api-http">17. API HTTP</h2>
+<p>Todas las rutas que sirve <code>scop3 serve</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Método · Ruta</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /healthz</code></td>
+<td>Liveness (<code>{status, version, cached}</code>)</td>
+</tr>
+<tr>
+<td><code>POST /analyze</code></td>
+<td>Sube <code>.eml</code>/<code>.msg</code> → <code>{id, report_html, report_pdf, result}</code></td>
+</tr>
+<tr>
+<td><code>GET /result/{id}</code></td>
+<td><code>AnalysisResult</code> cacheado (LRU 64)</td>
+</tr>
+<tr>
+<td><code>GET /report/{id}?format=html\|pdf&amp;lang=es\|en</code></td>
+<td>Informe HTML o PDF</td>
+</tr>
+<tr>
+<td><code>POST /scan/image</code></td>
+<td>Sube imagen → resultado + bloque <code>ocr</code></td>
+</tr>
+<tr>
+<td><code>POST /scan/url</code></td>
+<td><code>url=&lt;str&gt;</code> → resultado</td>
+</tr>
+<tr>
+<td><code>GET /feeds/status</code> · <code>POST /feeds/update</code></td>
+<td>Estado / sincronización de intel</td>
+</tr>
+<tr>
+<td><code>GET /assistant/status</code></td>
+<td>Estado y permisos del asistente</td>
+</tr>
+<tr>
+<td><code>GET·POST /assistant/sessions</code> · <code>GET·PATCH·DELETE /assistant/session/{id}</code></td>
+<td>Sesiones</td>
+</tr>
+<tr>
+<td><code>POST /assistant/upload</code></td>
+<td>Adjuntar archivo a una sesión (devuelve veredicto)</td>
+</tr>
+<tr>
+<td><code>POST /assistant/chat</code></td>
+<td>Chat <strong>SSE</strong> (<code>status/token/tool_call/tool_result/done/error</code> + <code>[DONE]</code>)</td>
+</tr>
+<tr>
+<td><code>GET·PATCH /settings</code></td>
+<td>Ajustes efectivos / editar (sin secretos)</td>
+</tr>
+<tr>
+<td><code>GET /</code> · <code>GET /assets/…</code></td>
+<td>Consola web + estáticos locales</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="18-configuracion">18. Configuración</h2>
+<p>Fuente de verdad: <strong><code>config.yaml</code></strong> (solo-lectura). Un <strong>overlay runtime</strong> editable desde la UI se guarda
+en <code>data/scop3_settings.json</code> (gitignorado) y se aplica encima. <strong>Los secretos son solo variables de
+entorno</strong>, nunca en el fichero ni en la UI.</p>
+<p>Secciones principales: <code>language</code> (default <code>es</code>); <code>analyzers</code> (toggles de los 9); <code>scoring</code> (pesos por
+categoría, puntos por severidad, umbrales 30/60, <code>enable_ml</code>); <code>url</code> (redirecciones OFF, timeouts,
+allowlist); <code>attachment</code> (VirusTotal OFF, tamaño máx.); <code>ai_authorship</code> (perplejidad/juez OFF,
+<code>min_chars</code>); <code>llm_judge</code>; <code>ocr</code> (orden de motores, idiomas, QR, umbral de modo oscuro, umbrales de
+confianza); <code>web_live</code> (<strong>todo egress OFF</strong>, timeouts, tamaño máx.); <code>platform_verify</code>
+(dominios oficiales, permutaciones); <code>threat_intel</code> (BD, snapshot, feeds gratis, APIs con clave OFF,
+proveedores geoip); <code>assistant</code> (<strong>todo OFF</strong>: enable, backend, modelos, permisos, herramientas,
+búsqueda, almacenamiento); <code>secrets</code> (nombres de variables de entorno, no los valores); y <code>brands</code>
+(lista de marcas para suplantación).</p>
+<p><strong>Secretos por entorno</strong> (todos opcionales): <code>VIRUSTOTAL_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>URLHAUS_AUTH_KEY</code>,
+<code>ABUSEIPDB_API_KEY</code>, <code>GOOGLE_SAFEBROWSING_KEY</code>.</p>
+<hr>
+<h2 id="19-seguridad-uso-responsable-y-limitaciones">19. Seguridad, uso responsable y limitaciones</h2>
+<ul>
+<li><strong>Análisis 100 % estático y pasivo.</strong> No se ejecuta nada, no se envían formularios ni credenciales.</li>
+<li><strong>Egress OFF por defecto</strong>; lo que toca la red va con <strong>guardia SSRF</strong> (validación de IP por salto,
+  sin JS, con límite de tamaño y timeouts).</li>
+<li><strong>URLs siempre defanged</strong> en los informes: nunca un enlace vivo y clicable.</li>
+<li><strong>La señal de autoría IA es probabilística y evadible</strong> — una pista, no una prueba.</li>
+<li><strong>Sin scraping de perfiles</strong> ni automatizaciones ofensivas: es una herramienta <strong>defensiva</strong>.</li>
+<li><strong>Analiza solo contenido que hayas recibido o gestiones con permiso.</strong></li>
+<li>El asistente LLM es opcional, apagado por defecto, con permisos por herramienta y prompt defensivo.</li>
+</ul>
+<hr>
+<h2 id="20-pruebas">20. Pruebas</h2>
+<p>Suite con <strong>más de 180 tests</strong> (pytest) que cubren parser, los 9 analizadores, OCR, scoring, pipeline,
+informes, i18n, el asistente (con backend <code>mock</code>, sin Ollama) y regresiones. Corren sobre la instalación
+base (los extras pesados están mockeados/saltados).</p>
+<pre><code class="language-bash">pip install -e &quot;.[dev]&quot;
+pytest                       # toda la suite
+pytest -v                    # detallado
+pytest tests/test_ocr_ingest.py
+pytest -k &quot;ai_authorship&quot;
+</code></pre>
+<hr>
+<h2 id="21-hoja-de-ruta">21. Hoja de ruta</h2>
+<ul>
+<li>Modo <em>"por qué esto es fraude"</em> narrado para no técnicos.</li>
+<li>Reglas Sigma / export a SIEM desde los IOCs y hallazgos.</li>
+<li>Extensión de navegador para verificación in situ.</li>
+<li>Más marcas y dominios oficiales; feeds adicionales; corpus de evaluación ampliado.</li>
+</ul>
+<hr>
+<h2 id="22-creditos-y-contacto">22. Créditos y contacto</h2>
+<p>Hecho por <strong>pelud1n</strong> (Juan Carlos Curras Gil) — Red/Purple Team.</p>
+<ul>
+<li>GitHub: https://github.com/jail3d</li>
+<li>LinkedIn: https://www.linkedin.com/in/pelud1n/</li>
+<li>Instagram: https://www.instagram.com/gotz7z/</li>
+<li>YouTube: https://www.youtube.com/@pelud1n</li>
+<li>Web: https://jail3d.github.io/plud1n-github.io/</li>
+<li>Email: gotz7z@proton.me</li>
+</ul>
+<blockquote>
+<p><strong>Scop3 · una señal, no una prueba.</strong> Úsalo para entender el ataque, no para ejecutarlo.</p>
+</blockquote></div></body></html>

@@ -1,0 +1,57 @@
+# ---- Datasets & corpora — NEVER commit email corpora or PII ----
+# Ignore data/ CONTENTS (not the dir itself) so the negations below can re-include the
+# shipped datasets — git cannot un-ignore a file whose parent directory is excluded.
+data/*
+# ...but DO ship the curated datasets + embedded feed snapshot (offline-first bootstrap)
+!data/official_domains.yaml
+!data/feeds_snapshot.jsonl
+# live intel DB + downloaded feeds stay ignored (covered by data/* above, explicit for clarity)
+data/scop3_intel.sqlite
+data/feeds/
+eval/datasets/*
+!eval/datasets/README.md
+!eval/datasets/.gitkeep
+*.eml
+*.msg
+*.mbox
+# keep the small, synthetic lab fixtures used by the test suite + shipped samples
+!tests/fixtures/*.eml
+!tests/fixtures/*.msg
+!samples/*.eml
+
+# ---- Secrets / local config ----
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.yaml
+config.local.yaml
+
+# ---- Generated reports / artifacts ----
+reports/
+out/
+*.pdf
+!docs/**/*.pdf
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- Editor / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,71 @@
+# Scop3 — curated official domains for platform/brand impersonation checks.
+# brand -> list of legitimate registrable domains. Shipped with the tool and used by
+# analyzers/platform_verify.py to (a) confirm a URL's registrable domain is official and
+# (b) seed typosquat/homoglyph permutations of the legitimate domains.
+#
+# Not exhaustive — extend it. Prefer registrable (eTLD+1) domains; the analyzer normalises
+# hosts to eTLD+1 before comparing. Update with `python -m scop3.analyzers.platform_verify
+# --update` (uses Tranco as an allowlist base) when online.
+
+brands:
+  # ---- global tech / accounts ----
+  google: [google.com, google.es, youtube.com, gmail.com, googlemail.com, googleapis.com, withgoogle.com]
+  microsoft: [microsoft.com, office.com, office365.com, microsoftonline.com, live.com, outlook.com, windows.com, azure.com, sharepoint.com, onedrive.com, skype.com]
+  apple: [apple.com, icloud.com, me.com, itunes.com]
+  amazon: [amazon.com, amazon.es, amazon.co.uk, amazonaws.com, aws.amazon.com, primevideo.com, audible.com]
+  meta: [facebook.com, instagram.com, whatsapp.com, threads.net, messenger.com, meta.com, fb.com]
+  x: [x.com, twitter.com, t.co]
+  linkedin: [linkedin.com, licdn.com]
+  netflix: [netflix.com]
+  spotify: [spotify.com]
+  dropbox: [dropbox.com]
+  adobe: [adobe.com]
+  docusign: [docusign.com, docusign.net]
+  # ---- payments / crypto ----
+  paypal: [paypal.com, paypal.es, paypalobjects.com]
+  stripe: [stripe.com]
+  coinbase: [coinbase.com]
+  binance: [binance.com]
+  revolut: [revolut.com]
+  # ---- shipping / logistics ----
+  dhl: [dhl.com, dhl.de, dpdhl.com]
+  fedex: [fedex.com]
+  ups: [ups.com]
+  correos: [correos.es, correosexpress.com]
+  seur: [seur.com]
+  gls: [gls-spain.es, gls-group.eu]
+  # ---- booking / travel ----
+  booking: [booking.com]
+  airbnb: [airbnb.com, airbnb.es]
+  renfe: [renfe.com, renfe.es]
+  # ---- Spanish banks ----
+  santander: [bancosantander.es, santander.com, santander.es]
+  bbva: [bbva.es, bbva.com]
+  caixabank: [caixabank.es, caixabank.com, lacaixa.es]
+  ing: [ing.es, ing.com]
+  sabadell: [bancsabadell.com, bancosabadell.com]
+  bankinter: [bankinter.com, bankinter.es]
+  unicaja: [unicajabanco.es, unicaja.es]
+  kutxabank: [kutxabank.es, kutxabank.com]
+  abanca: [abanca.com, abanca.es]
+  openbank: [openbank.es]
+  # ---- Spanish government / public ----
+  agenciatributaria: [agenciatributaria.gob.es, agenciatributaria.es, sede.agenciatributaria.gob.es]
+  dgt: [dgt.es, sede.dgt.gob.es]
+  segsocial: [seg-social.es, seg-social.gob.es, sede.seg-social.gob.es]
+  sepe: [sepe.es, sepe.gob.es]
+  gob: [administracion.gob.es, redsara.es, 060.es]
+  # ---- Spanish telco ----
+  movistar: [movistar.es, telefonica.com, telefonica.es]
+  vodafone: [vodafone.es, vodafone.com]
+  orange: [orange.es, orange.com]
+  yoigo: [yoigo.com]
+  masmovil: [masmovil.com, masmovil.es]
+  # ---- Spanish utilities / energy ----
+  iberdrola: [iberdrola.es, iberdrola.com]
+  endesa: [endesa.com, endesa.es]
+  naturgy: [naturgy.es, naturgy.com]
+  repsol: [repsol.com, repsol.es]
+  # ---- Spanish retail ----
+  elcorteingles: [elcorteingles.es, elcorteingles.com]
+  mercadona: [mercadona.es, mercadona.com]

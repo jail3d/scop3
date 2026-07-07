@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Scop3">
+<title>{{ title }}</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Saira+Condensed:wght@600;700;800;900&family=Saira:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+:root{
+  --ink-1000:#050506;--ink-950:#0A0A0B;--ink-900:#0F0F11;--ink-850:#141416;--ink-800:#1B1B1E;
+  --ink-750:#232327;--ink-700:#2D2D32;--ink-600:#3B3B42;--ink-400:#6B6B75;
+  --bone-050:#ECE7DB;--bone-200:#B7B1A1;--bone-300:#8F897B;--bone-400:#6C6759;--bone-pure:#F4F1E9;
+  --blood-bright:#D8333F;--blood:#B5202C;--blood-deep:#7C1620;--blood-soft:rgba(181,32,44,.16);
+  --toxic:#7E8A55;--bruise:#6E5F84;--rust:#B5532A;--mustard:#C49A3C;
+  --sev-critical:#D8333F;--sev-high:#B5532A;--sev-medium:#C49A3C;--sev-low:#7E8A55;--sev-info:#6E5F84;
+  --font-pixel:'Silkscreen','JetBrains Mono',monospace;--font-display:'Saira Condensed','Arial Narrow',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;--font-sans:'Saira',system-ui,sans-serif;
+  --grid-line:rgba(236,231,219,.045);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink-950);color:var(--bone-050);font-family:var(--font-sans);
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+  background-size:36px 36px;}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 22px 64px}
+.mono{font-family:var(--font-mono)}
+.pixel{font-family:var(--font-pixel)}
+a{color:var(--blood-bright);text-decoration:none}
+.label{font-family:var(--font-pixel);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--bone-300)}
+.tick{position:relative}
+.tick::before,.tick::after{content:"";position:absolute;width:12px;height:12px;pointer-events:none}
+.tick::before{top:0;left:0;border-top:2px solid var(--blood-line,rgba(181,32,44,.55));border-left:2px solid var(--blood)}
+.tick::after{top:0;right:0;border-top:2px solid var(--blood);border-right:2px solid var(--blood)}
+
+/* window chrome */
+.win{background:var(--ink-850);border:1px solid var(--bone-200);box-shadow:4px 4px 0 0 #000;margin-bottom:22px}
+.win__bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;
+  background:var(--blood);color:var(--bone-pure);font-family:var(--font-pixel);font-size:11px;
+  text-transform:uppercase;letter-spacing:.05em}
+.win__bar .x{width:16px;height:14px;display:grid;place-items:center;background:var(--ink-850);
+  border:1px solid var(--bone-300);color:var(--bone-050);font-size:9px}
+.win__body{padding:18px}
+
+/* header / hero */
+.top{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.top .brand{display:flex;align-items:center;gap:10px}
+.top h1{font-family:var(--font-pixel);font-size:22px;margin:0;letter-spacing:.02em;color:var(--bone-pure)}
+.top .sub{font-size:12px;color:var(--bone-300);margin-top:2px}
+.top .meta{margin-left:auto;text-align:right;font-family:var(--font-mono);font-size:11px;color:var(--bone-400)}
+
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+@media(max-width:720px){.hero{grid-template-columns:1fr}}
+.verdict{padding:16px;border:1px solid var(--ink-700);background:var(--ink-900)}
+.verdict .v{font-family:var(--font-display);font-weight:900;font-size:34px;line-height:1;text-transform:uppercase;letter-spacing:-.01em}
+.verdict .score{font-family:var(--font-pixel);font-size:44px;line-height:1;margin-top:8px}
+.verdict .of{font-size:13px;color:var(--bone-400)}
+.summary{font-size:14px;color:var(--bone-200);margin-top:10px}
+
+/* meters */
+.meter{height:14px;background:var(--ink-800);border:1px solid var(--ink-700);position:relative;overflow:hidden;margin-top:6px}
+.meter>i{display:block;height:100%}
+.bars{margin-top:4px}
+.bar{display:grid;grid-template-columns:120px 1fr 46px;align-items:center;gap:10px;margin:7px 0}
+.bar .n{font-family:var(--font-pixel);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--bone-300);text-align:right}
+.bar .t{height:12px;background:var(--ink-800);border:1px solid var(--ink-700)}
+.bar .t>i{display:block;height:100%;background:var(--blood)}
+.bar .val{font-family:var(--font-mono);font-size:12px;color:var(--bone-200)}
+
+/* severity chips */
+.chip{display:inline-block;font-family:var(--font-pixel);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  padding:2px 6px;border:1px solid;border-radius:0;vertical-align:middle}
+.sev-counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sev-counts .c{font-family:var(--font-mono);font-size:11px;color:var(--bone-300)}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--ink-750);vertical-align:top}
+th{font-family:var(--font-pixel);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--bone-300);border-bottom:1px solid var(--ink-600)}
+td.k{color:var(--bone-300);white-space:nowrap;width:150px}
+.kv td{border-bottom:1px solid var(--ink-800)}
+.good{color:var(--toxic)}.bad{color:var(--blood-bright)}.warn{color:var(--mustard)}
+
+/* finding rows */
+.finding{border-left:3px solid var(--ink-600);padding:10px 12px;margin:9px 0;background:var(--ink-900)}
+.finding h4{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--bone-pure)}
+.finding .desc{font-size:13px;color:var(--bone-200)}
+.finding .ev{font-family:var(--font-mono);font-size:11px;color:var(--bone-400);margin-top:6px;white-space:pre-wrap;word-break:break-word}
+.finding .rec{font-size:12px;color:var(--toxic);margin-top:5px}
+.fid{font-family:var(--font-mono);font-size:10px;color:var(--bone-400)}
+.tech{font-family:var(--font-mono);font-size:10px;color:var(--bruise);margin-left:6px}
+.rep-malicious{color:var(--blood-bright)}.rep-clean{color:var(--toxic)}.rep-unknown{color:var(--bone-400)}
+.rep-unresolvable{color:var(--bruise)}.rep-suspicious{color:var(--mustard)}
+
+.foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--ink-700);font-size:12px;color:var(--bone-400)}
+.foot .scope{border:1px solid var(--ink-700);background:var(--ink-900);padding:12px;color:var(--bone-300);margin-bottom:12px}
+.empty{color:var(--bone-400);font-size:13px;font-style:italic}
+code{font-family:var(--font-mono);font-size:12px;color:var(--bone-200);background:var(--ink-800);padding:1px 5px}
+</style>
+</head>
+<body>
+{% set sev_color = {'critical':'var(--sev-critical)','high':'var(--sev-high)','medium':'var(--sev-medium)','low':'var(--sev-low)','info':'var(--sev-info)'} %}
+{% set verdict_color = {'likely_phishing':'var(--blood-bright)','suspicious':'var(--mustard)','benign':'var(--toxic)'} %}
+{% macro sevchip(s) %}<span class="chip" style="color:{{ sev_color[s] }};border-color:{{ sev_color[s] }}">{{ sev_name(s) }}</span>{% endmacro %}
+{% macro authcell(v) %}{% if v in ['pass'] %}<span class="good">{{ v }}</span>{% elif v in ['fail','permerror'] %}<span class="bad">{{ v }}</span>{% elif v in ['softfail','neutral','none','temperror'] %}<span class="warn">{{ v }}</span>{% else %}<span style="color:var(--bone-400)">{{ v.replace('_',' ') }}</span>{% endif %}{% endmacro %}
+
+<div class="wrap">
+
+  <div class="top">
+    <div class="brand">{{ brand_mark|safe }}
+      <div><h1>SCOP3</h1><div class="sub">{{ t('brand_tagline_html') }}</div></div>
+    </div>
+    <div class="meta">
+      <span class="chip" style="color:var(--bone-300);border-color:var(--ink-600)">{{ a.source_type }}</span>
+      {{ t('masthead_artifact') }} <code>{{ a.artifact_id }}</code><br>
+      {{ t('masthead_generated') }} {{ generated }}
+    </div>
+  </div>
+
+  <!-- EXECUTIVE SUMMARY -->
+  <div class="win">
+    <div class="win__bar"><span>{{ t('win_summary') }}</span><span class="x">×</span></div>
+    <div class="win__body">
+      <div class="hero">
+        <div class="verdict tick" style="border-color:{{ verdict_color.get(verdict,'var(--ink-700)') }}">
+          <div class="label">{{ t('verdict') }}</div>
+          <div class="v" style="color:{{ verdict_color.get(verdict,'var(--bone-050)') }}">{{ verdict_name }}</div>
+          <div class="score" style="color:{{ verdict_color.get(verdict,'var(--bone-050)') }}">{{ '%.0f'|format(r.score) }}<span class="of">{{ t('score_of') }}</span></div>
+          <div class="meter"><i style="width:{{ r.score }}%;background:{{ verdict_color.get(verdict,'var(--blood)') }}"></i></div>
+          <div class="summary">{{ t('summary_template').format(verdict=verdict_name, score='%.0f'|format(r.score), n_high=(sev_counts['critical'] + sev_counts['high']), top=(r.contributions[0].signal if r.contributions else 'none')) }}</div>
+          <div class="sev-counts">
+            {% for s in sev_order %}{% if sev_counts[s] %}<span class="c">{{ sevchip(s) }} {{ sev_counts[s] }}</span>{% endif %}{% endfor %}
+          </div>
+          {% if a.image_sha256 %}<div class="summary" style="font-size:12px">{{ t('ocr_label') }}: <b>{{ a.ocr_engine or '?' }}</b>{% if a.ocr_confidence is not none %} · {{ t('ocr_conf') }} {{ '%.2f'|format(a.ocr_confidence) }}{% endif %}{% if a.ocr_theme %} · {{ a.ocr_theme }} {{ t('ocr_theme_suffix') }}{% endif %}{% if a.sender_hint %} · {{ t('ocr_from') }} <b>{{ a.sender_hint }}</b>{% endif %}</div>{% endif %}
+          {% if r.ml_score is not none %}<div class="summary" style="font-size:12px">{{ t('ml_score') }} <code>{{ '%.1f'|format(r.ml_score) }}</code></div>{% endif %}
+        </div>
+        <div>
+          <div class="label">{{ t('top_factors') }}</div>
+          <div class="bars">
+            {% for c in r.contributions[:6] %}
+            {% set w = (c.contribution / (r.contributions[0].contribution or 1) * 100) if r.contributions else 0 %}
+            <div class="bar">
+              <div class="n">{{ c.signal }}</div>
+              <div class="t"><i style="width:{{ w }}%"></i></div>
+              <div class="val">{{ '%.1f'|format(c.contribution) }}</div>
+            </div>
+            {% endfor %}
+            {% if not r.contributions %}<div class="empty">{{ t('no_scoring_signals') }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if a.source_type == 'email' %}
+  <!-- HEADER FORENSICS -->
+  <div class="win">
+    <div class="win__bar"><span>{{ t('win_header') }}</span><span class="x">×</span></div>
+    <div class="win__body">
+      <table class="kv">
+        <tr><td class="k">{{ t('hdr_from') }}</td><td>{{ a.from_name or '' }} &lt;{{ a.from_addr or '—' }}&gt;</td></tr>
+        <tr><td class="k">{{ t('hdr_reply_to') }}</td><td>{{ a.reply_to|join(', ') or '—' }}</td></tr>
+        <tr><td class="k">{{ t('hdr_return_path') }}</td><td>{{ a.return_path or '—' }}</td></tr>
+        <tr><td class="k">{{ t('hdr_to') }}</td><td>{{ a.to|join(', ') or '—' }}</td></tr>
+        <tr><td class="k">{{ t('hdr_subject') }}</td><td>{{ a.subject or '—' }}</td></tr>
+        <tr><td class="k">{{ t('hdr_date') }}</td><td>{{ a.date_raw or '—' }}</td></tr>
+        <tr><td class="k">{{ t('hdr_message_id') }}</td><td><code>{{ a.message_id or '—' }}</code></td></tr>
+      </table>
+
+      <div class="label" style="margin:16px 0 4px">{{ t('authentication') }}</div>
+      <table>
+        <tr><th>{{ t('col_mechanism') }}</th><th>{{ t('col_declared') }}</th><th>{{ t('col_revalidated') }}</th></tr>
+        <tr><td>SPF</td><td>{{ authcell(a.auth_results.declared_spf) }}</td><td>{{ authcell(a.auth_results.verified_spf) }}</td></tr>
+        <tr><td>DKIM</td><td>{{ authcell(a.auth_results.declared_dkim) }}</td><td>{{ authcell(a.auth_results.verified_dkim) }}</td></tr>
+        <tr><td>DMARC</td><td>{{ authcell(a.auth_results.declared_dmarc) }}</td><td>{{ authcell(a.auth_results.verified_dmarc) }}</td></tr>
+      </table>
+
+      {% if a.received_chain %}
+      <div class="label" style="margin:16px 0 4px">{{ t('delivery_path') }} ({{ a.received_chain|length }} {{ t('hops') }})</div>
+      <table>
+        <tr><th>{{ t('col_hop_num') }}</th><th>{{ t('col_from_ip') }}</th><th>{{ t('col_by') }}</th><th>{{ t('col_with') }}</th><th>{{ t('col_delay') }}</th><th>{{ t('col_timestamp') }}</th></tr>
+        {% for h in a.received_chain %}
+        <tr><td>{{ h.index }}</td><td class="mono">{{ h.from_ip or '—' }}</td><td>{{ h.by_host or '—' }}</td>
+        <td>{{ h.with_protocol or '—' }}</td><td class="mono">{{ '%.0f'|format(h.delay_seconds) if h.delay_seconds is not none else '—' }}</td>
+        <td class="mono">{{ h.timestamp or '—' }}</td></tr>
+        {% endfor %}
+      </table>
+      {% endif %}
+
+      {% set hf = by_cat.get('header',[]) + by_cat.get('auth',[]) %}
+      {% for f in hf %}
+        {% set s = f.severity if f.severity is string else f.severity.value %}
+        {% set _t = tf(f) %}
+        <div class="finding" style="border-left-color:{{ sev_color[s] }}">
+          <h4>{{ sevchip(s) }} &nbsp;{{ _t[0] }} <span class="fid">{{ f.id }}</span></h4>
+          <div class="desc">{{ _t[1] }}</div>
+          {% if f.evidence %}<div class="ev">{{ f.evidence }}</div>{% endif %}
+          {% if _t[2] %}<div class="rec">→ {{ _t[2] }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% endif %}
+
+  <!-- URLS -->
+  <div class="win">
+    <div class="win__bar"><span>{{ t('win_url') }}</span><span class="x">×</span></div>
+    <div class="win__body">
+      {% if a.urls %}
+      <table>
+        <tr><th>{{ t('col_defanged_href') }}</th><th>{{ t('col_displayed_as') }}</th><th>{{ t('col_host') }}</th></tr>
+        {% for u in a.urls %}
+        <tr><td class="mono">{{ u.href|defang }}</td><td>{{ u.display_text or '—' }}</td><td class="mono">{{ u.host or '—' }}</td></tr>
+        {% endfor %}
+      </table>
+      {% else %}<div class="empty">{{ t('no_urls') }}</div>{% endif %}
+      {% for f in by_cat.get('url',[]) %}
+        {% set s = f.severity if f.severity is string else f.severity.value %}
+        {% set _t = tf(f) %}
+        <div class="finding" style="border-left-color:{{ sev_color[s] }}">
+          <h4>{{ sevchip(s) }} &nbsp;{{ _t[0] }} <span class="fid">{{ f.id }}</span></h4>
+          <div class="desc">{{ _t[1] }}</div>
+          {% if f.evidence %}<div class="ev">{{ f.evidence }}</div>{% endif %}
+          {% if _t[2] %}<div class="rec">→ {{ _t[2] }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ATTACHMENTS -->
+  {% if a.attachments or by_cat.get('attachment') %}
+  <div class="win">
+    <div class="win__bar"><span>{{ t('win_attachments') }}</span><span class="x">×</span></div>
+    <div class="win__body">
+      {% if a.attachments %}
+      <table>
+        <tr><th>{{ t('col_filename') }}</th><th>{{ t('col_declared_type') }}</th><th>{{ t('col_size') }}</th><th>{{ t('col_sha256') }}</th></tr>
+        {% for at in a.attachments %}
+        <tr><td>{{ at.filename or '—' }}</td><td class="mono">{{ at.content_type or '—' }}</td>
+        <td class="mono">{{ at.size }}</td><td class="mono">{{ (at.sha256 or '—')[:24] }}…</td></tr>
+        {% endfor %}
+      </table>
+      {% endif %}
+      {% for f in by_cat.get('attachment',[]) %}
+        {% set s = f.severity if f.severity is string else f.severity.value %}
+        {% set _t = tf(f) %}
+        <div class="finding" style="border-left-color:{{ sev_color[s] }}">
+          <h4>{{ sevchip(s) }} &nbsp;{{ _t[0] }} <span class="fid">{{ f.id }}</span></h4>
+          <div class="desc">{{ _t[1] }}</div>
+          {% if f.evidence %}<div class="ev">{{ f.evidence }}</div>{% endif %}
+          {% if _t[2] %}<div class="rec">→ {{ _t[2] }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- CONTENT / PRETEXT -->
+  <div class="win">
+    <div class="win__bar"><span>{{ t('win_content') }}</span><span class="x">×</span></div>
+    <div class="win__body">
+      {% set cf = by_cat.get('content',[]) %}
+      {% if cf %}{% for f in cf %}
+        {% set s = f.severity if f.severity is string else f.severity.value %}
+        {% set _t = tf(f) %}
+        <div class="finding" style="border-left-color:{{ sev_color[s] }}">
+          <h4>{{ sevchip(s) }} &nbsp;{{ _t[0] }} <span class="fid">{{ f.id }}</span></h4>
+          <div class="desc">{{ _t[1] }}</div>
+          {% if f.evidence %}<div class="ev">{{ f.evidence }}</div>{% endif %}
+        </div>
+      {% endfor %}{% else %}<div class="empty">{{ t('no_social_cues') }}</div>{% endif %}
+    </div>
+  </div>
+
+  <!-- AI AUTHORSHIP -->
+  <div class="win">
+    <div class="win__bar"><span>{{ t('win_ai') }}</span><span class="x">×</span></div>
+    <div class="win__body">
+      {% if authorship %}
+      {% set p = (authorship.p_ai * 100) %}
+      <div class="hero">
+        <div>
+          <div class="label">{{ t('p_llm') }}</div>
+          <div class="verdict__score" style="font-family:var(--font-pixel);font-size:38px;color:{{ 'var(--blood-bright)' if authorship.p_ai>=0.65 else ('var(--mustard)' if authorship.p_ai>=0.35 else 'var(--toxic)') }}">{{ '%.0f'|format(p) }}%</div>
+          <div class="meter"><i style="width:{{ p }}%;background:{{ 'var(--blood-bright)' if authorship.p_ai>=0.65 else ('var(--mustard)' if authorship.p_ai>=0.35 else 'var(--toxic)') }}"></i></div>
+          <div class="summary">{{ t('label') }} <b>{{ authorship.label }}</b> · {{ t('confidence') }} {{ '%.2f'|format(authorship.confidence) }}</div>
+        </div>
+        <div>
+          <table class="kv">
+            {% if authorship.burstiness is not none %}<tr><td class="k">{{ t('burstiness') }}</td><td class="mono">{{ '%.3f'|format(authorship.burstiness) }}</td></tr>{% endif %}
+            {% if authorship.perplexity is not none %}<tr><td class="k">{{ t('perplexity') }}</td><td class="mono">{{ '%.2f'|format(authorship.perplexity) }}</td></tr>{% endif %}
+            {% for k,v in (authorship.stylometry or {}).items() %}<tr><td class="k">{{ k }}</td><td class="mono">{{ v }}</td></tr>{% endfor %}
+          </table>
+        </div>
+      </div>
+      <div class="ev" style="margin-top:10px">{{ authorship.limitations }}</div>
+      {% else %}<div class="empty">{{ t('authorship_unavailable') }}</div>{% endif %}
+    </div>
+  </div>
+
+  <!-- SCAM / WEB / BRAND / THREAT INTEL -->
+  {% set v3 = by_cat.get('scam',[]) + by_cat.get('web',[]) + by_cat.get('brand',[]) + by_cat.get('intel',[]) %}
+  {% if v3 %}
+  <div class="win">
+    <div class="win__bar"><span>{{ t('win_v3') }}</span><span class="x">×</span></div>
+    <div class="win__body">
+      {% for f in v3 %}
+        {% set s = f.severity if f.severity is string else f.severity.value %}
+        {% set _t = tf(f) %}
+        <div class="finding" style="border-left-color:{{ sev_color[s] }}">
+          <h4>{{ sevchip(s) }} &nbsp;{{ _t[0] }} <span class="fid">{{ f.id }}</span>{% if f.attack_technique %}<span class="tech">{{ f.attack_technique }}</span>{% endif %}</h4>
+          <div class="desc">{{ _t[1] }}</div>
+          {% if f.evidence %}<div class="ev">{{ f.evidence }}</div>{% endif %}
+          {% if _t[2] %}<div class="rec">→ {{ _t[2] }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- INDICATORS OF COMPROMISE -->
+  {% if r.iocs %}
+  <div class="win">
+    <div class="win__bar"><span>{{ t('win_iocs') }}</span><span class="x">×</span></div>
+    <div class="win__body">
+      <table>
+        <tr><th>{{ t('col_type') }}</th><th>{{ t('col_indicator') }}</th><th>{{ t('col_reputation') }}</th><th>{{ t('col_source') }}</th></tr>
+        {% for i in r.iocs %}
+        <tr><td class="mono">{{ i.type }}</td><td class="mono">{{ i.defanged or i.value }}</td>
+        <td class="mono rep-{{ i.reputation or 'unknown' }}">{{ i.reputation or '—' }}</td><td class="mono">{{ i.source or '—' }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- APPENDIX: ALL FINDINGS -->
+  <div class="win">
+    <div class="win__bar"><span>{{ t('win_appendix') }}</span><span class="x">×</span></div>
+    <div class="win__body">
+      {% if findings %}
+      <table>
+        <tr><th>{{ t('col_sev') }}</th><th>{{ t('col_id') }}</th><th>{{ t('col_analyzer') }}</th><th>{{ t('col_title') }}</th></tr>
+        {% for f in findings %}
+        {% set s = f.severity if f.severity is string else f.severity.value %}
+        <tr><td>{{ sevchip(s) }}</td><td class="mono">{{ f.id }}</td><td class="mono">{{ f.analyzer }}</td><td>{{ tf(f)[0] }}</td></tr>
+        {% endfor %}
+      </table>
+      {% else %}<div class="empty">{{ t('no_findings') }}</div>{% endif %}
+      {% if a.parse_warnings %}<div class="ev" style="margin-top:10px">{{ t('parse_warnings') }} {{ a.parse_warnings|join('; ') }}</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="scope">
+      <b>{{ t('scope_title') }}</b> {{ t('scope_html') }}
+    </div>
+    {{ t('footer_generated_by') }} <b>Scop3</b> · pelud1n · {{ generated }}
+  </div>
+
+</div>
+</body>
+</html>
